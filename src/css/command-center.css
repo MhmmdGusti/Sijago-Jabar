@@ -1,0 +1,1722 @@
+/* ============================================================
+   COMMAND CENTER — Dark Navy Theme
+   TPBW — Sistem Pemadam Kebakaran Jawa Barat
+   ============================================================ */
+
+/* ───────────────────────────────────────────────────────────
+   1. CSS CUSTOM PROPERTIES (Design Tokens)
+─────────────────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg-primary:   #0d1520;
+  --bg-secondary: #111c27;
+  --bg-tertiary:  #0a1218;
+  --bg-card:      #152333;
+  --bg-hover:     #1a2d40;
+
+  /* Accent Colors */
+  --accent-fire:   #ef4444;
+  --accent-damkar: #f59e0b;
+  --accent-faskes: #10b981;
+  --accent-route:  #06b6d4;
+  --accent-info:   #3b82f6;
+
+  /* Text */
+  --text-primary:   #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted:     #475569;
+
+  /* Border */
+  --border: rgba(99, 130, 170, 0.15);
+
+  /* Glow shadows */
+  --glow-fire:   0 0 12px rgba(239, 68, 68, 0.5);
+  --glow-route:  0 0 12px rgba(6, 182, 212, 0.5);
+  --glow-faskes: 0 0 12px rgba(16, 185, 129, 0.5);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Transitions */
+  --transition: 0.2s ease;
+}
+
+/* ───────────────────────────────────────────────────────────
+   2. RESET & BASE
+─────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--accent-route);
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  outline: none;
+}
+
+/* ───────────────────────────────────────────────────────────
+   3. CUSTOM SCROLLBAR
+─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--bg-primary);
+}
+
+/* ───────────────────────────────────────────────────────────
+   4. MAIN LAYOUT
+─────────────────────────────────────────────────────────── */
+.cc-layout {
+  display: grid;
+  grid-template-rows: 56px 1fr;
+  grid-template-columns: 320px 1fr 340px;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ───────────────────────────────────────────────────────────
+   5. TOPBAR
+─────────────────────────────────────────────────────────── */
+.cc-topbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 0 16px;
+  position: relative;
+  z-index: 100;
+}
+
+/* Logo */
+.cc-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+  flex-shrink: 0;
+}
+
+.cc-logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent-fire), #c0392b);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  box-shadow: var(--glow-fire);
+}
+
+.cc-logo-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.03em;
+}
+
+.cc-logo-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Nav */
+.cc-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  justify-content: center;
+  height: 100%;
+}
+
+.cc-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  height: 56px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+  white-space: nowrap;
+}
+
+.cc-nav-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.cc-nav-btn.active {
+  color: var(--accent-route);
+  border-bottom: 2px solid var(--accent-route);
+  background: rgba(6, 182, 212, 0.06);
+}
+
+/* Status Bar */
+.cc-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.cc-siaga-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-fire);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cc-realtime {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cc-realtime .live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-faskes);
+  border-radius: 50%;
+  animation: live-blink 1.4s ease-in-out infinite;
+}
+
+.cc-notif-btn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background var(--transition), color var(--transition);
+}
+
+.cc-notif-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.cc-notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-fire);
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Dispatch Button */
+.dispatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  background: linear-gradient(135deg, #ef4444, #c0392b);
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: var(--glow-fire);
+  transition: box-shadow var(--transition), transform var(--transition);
+  cursor: pointer;
+}
+
+.dispatch-btn:hover {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.75), 0 4px 16px rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
+}
+
+.dispatch-btn:active {
+  transform: translateY(0);
+}
+
+/* ───────────────────────────────────────────────────────────
+   6. LEFT PANEL
+─────────────────────────────────────────────────────────── */
+.cc-left {
+  grid-column: 1;
+  grid-row: 2;
+  overflow-y: auto;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.panel-section:last-child {
+  border-bottom: none;
+}
+
+.panel-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* Fire Point Buttons */
+.fire-point-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+  cursor: pointer;
+}
+
+.fire-point-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.6);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+}
+
+.fire-point-btn.active {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: var(--accent-fire);
+  animation: fire-pulse 1.5s ease-in-out infinite;
+}
+
+.fire-point-btn .fp-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.fire-point-btn .fp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fire-point-btn .fp-name {
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fire-point-btn .fp-addr {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Layer Toggles */
+.layer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+}
+
+.layer-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.layer-toggle-label .layer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Toggle Switch — HANYA SATU knob.
+   Penyebab 2 lingkaran sebelumnya: knob digambar oleh .toggle-track::after (CSS) DAN oleh <span class="toggle-thumb">
+   (markup lama). Sekarang knob hanya satu pseudo-element; .toggle-thumb disembunyikan bila masih tersisa di markup. */
+.toggle-switch,
+.lsw {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.toggle-switch input,
+.lsw .lsw-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.toggle-track,
+.lsw .lsw-track {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition: background var(--transition), border-color var(--transition);
+  pointer-events: none;
+}
+
+.toggle-track::before,
+.lsw .lsw-track::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform var(--transition);
+}
+
+/* knob kedua dimatikan secara eksplisit */
+.toggle-track::after,
+.lsw .lsw-track::after {
+  content: none;
+  display: none;
+}
+
+.toggle-thumb { display: none !important; }
+
+.toggle-switch input:checked + .toggle-track,
+.lsw .lsw-input:checked + .lsw-track {
+  background: var(--accent-route);
+  border-color: var(--accent-route);
+}
+
+.toggle-switch input:checked + .toggle-track::before,
+.lsw .lsw-input:checked + .lsw-track::before {
+  transform: translateX(16px);
+}
+
+.toggle-switch input:focus-visible + .toggle-track,
+.lsw .lsw-input:focus-visible + .lsw-track {
+  outline: 2px solid var(--accent-route);
+  outline-offset: 2px;
+}
+
+body.light .toggle-track,
+body.light .lsw .lsw-track { background: rgba(15, 23, 42, 0.18); }
+body.light .toggle-switch input:checked + .toggle-track,
+body.light .lsw .lsw-input:checked + .lsw-track { background: var(--accent-route); }
+
+/* ───────────────────────────────────────────────────────────
+   7. DAMKAR CARD (Sidebar list)
+─────────────────────────────────────────────────────────── */
+.damkar-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.damkar-card:hover {
+  border-color: var(--accent-damkar);
+  background: rgba(245, 158, 11, 0.06);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.15);
+}
+
+.damkar-card.status-siaga {
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.damkar-card.status-aktif {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.damkar-card.status-tersedia {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.damkar-card-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-info);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.damkar-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.damkar-card-name {
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.damkar-card-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.damkar-card-status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.damkar-card-status.aktif {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--accent-fire);
+}
+
+.damkar-card-status.siaga {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--accent-damkar);
+}
+
+.damkar-card-status.tersedia {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--accent-faskes);
+}
+
+/* ───────────────────────────────────────────────────────────
+   8. MAP AREA
+─────────────────────────────────────────────────────────── */
+.cc-map {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  overflow: hidden;
+  background: #0a1218;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Map overlay controls */
+.map-overlay-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(13, 21, 32, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  z-index: 400;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.map-overlay-btn:hover {
+  background: rgba(21, 35, 51, 0.95);
+  border-color: var(--accent-route);
+}
+
+.map-overlay-btn.top-left  { top: 12px; left: 12px; }
+.map-overlay-btn.top-right { top: 12px; right: 12px; }
+.map-overlay-btn.bottom-left  { bottom: 12px; left: 12px; }
+.map-overlay-btn.bottom-right { bottom: 12px; right: 12px; }
+
+/* ───────────────────────────────────────────────────────────
+   9. RIGHT PANEL
+─────────────────────────────────────────────────────────── */
+.cc-right {
+  grid-column: 3;
+  grid-row: 2;
+  overflow-y: auto;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  animation: slide-in-right 0.3s ease-out;
+}
+
+/* ───────────────────────────────────────────────────────────
+   10. RECOMMENDATION CARDS
+─────────────────────────────────────────────────────────── */
+.rec-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.rec-card:hover {
+  background: var(--bg-hover);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.rec-card.fire {
+  border-left-color: var(--accent-fire);
+}
+
+.rec-card.damkar {
+  border-left-color: var(--accent-damkar);
+}
+
+.rec-card.faskes {
+  border-left-color: var(--accent-faskes);
+}
+
+.rec-card.route {
+  border-left-color: var(--accent-route);
+}
+
+.rec-rank {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rec-rank.rank-1 {
+  background: rgba(6, 182, 212, 0.2);
+  color: var(--accent-route);
+  border: 1px solid rgba(6, 182, 212, 0.4);
+}
+
+.rec-rank.rank-2 {
+  background: rgba(100, 116, 139, 0.2);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+}
+
+.rec-rank.rank-3 {
+  background: rgba(71, 85, 105, 0.2);
+  color: #64748b;
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.rec-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-name {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.rec-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rec-eta {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-route);
+}
+
+.rec-distance {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* Tier Badge */
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tier-badge.tier-1 {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--accent-fire);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.tier-badge.tier-2 {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--accent-damkar);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.tier-badge.tier-3 {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--accent-faskes);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* ───────────────────────────────────────────────────────────
+   11. ROUTE SWITCHER
+─────────────────────────────────────────────────────────── */
+.route-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.route-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  text-align: left;
+}
+
+.route-option:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  border-color: rgba(99, 130, 170, 0.35);
+}
+
+.route-option.active {
+  border-color: var(--accent-route);
+  background: rgba(6, 182, 212, 0.08);
+  color: var(--text-primary);
+}
+
+.route-option .color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.route-option .route-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.route-option .route-name {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.route-option .route-detail {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ───────────────────────────────────────────────────────────
+   12. TRAFFIC INDICATOR
+─────────────────────────────────────────────────────────── */
+.traffic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+
+.traffic-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.traffic-badge.lancar {
+  background: var(--accent-faskes);
+}
+
+.traffic-badge.padat {
+  background: var(--accent-damkar);
+}
+
+.traffic-badge.macet {
+  background: var(--accent-fire);
+}
+
+/* ───────────────────────────────────────────────────────────
+   13. KPI CARDS (Dashboard)
+─────────────────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  transition: box-shadow var(--transition), border-color var(--transition);
+  cursor: default;
+}
+
+.kpi-card:hover {
+  border-color: rgba(99, 130, 170, 0.35);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.kpi-card.fire:hover  { box-shadow: var(--glow-fire); border-color: rgba(239,68,68,0.3); }
+.kpi-card.route:hover { box-shadow: var(--glow-route); border-color: rgba(6,182,212,0.3); }
+.kpi-card.safe:hover  { box-shadow: var(--glow-faskes); border-color: rgba(16,185,129,0.3); }
+
+.kpi-icon {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.kpi-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.kpi-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kpi-trend-up {
+  color: var(--accent-faskes);
+}
+
+.kpi-trend-down {
+  color: var(--accent-fire);
+}
+
+/* ───────────────────────────────────────────────────────────
+   14. LEAFLET DARK THEME OVERRIDES
+─────────────────────────────────────────────────────────── */
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--accent-fire) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), var(--glow-fire) !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--bg-card) !important;
+}
+
+.leaflet-popup-content {
+  color: var(--text-primary) !important;
+  margin: 12px 16px !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--text-secondary) !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  color: var(--text-primary) !important;
+}
+
+/* Zoom controls */
+.leaflet-control-zoom {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+  background: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+  transition: background var(--transition), color var(--transition) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Layer control */
+.leaflet-control-layers {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--text-secondary) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+.leaflet-control-layers-toggle {
+  background-color: var(--bg-secondary) !important;
+}
+
+/* Attribution */
+.leaflet-control-attribution {
+  background: rgba(10, 18, 24, 0.75) !important;
+  color: var(--text-muted) !important;
+  backdrop-filter: blur(4px);
+}
+
+.leaflet-control-attribution a {
+  color: var(--accent-info) !important;
+}
+
+/* ───────────────────────────────────────────────────────────
+   15. ANIMATIONS / KEYFRAMES
+─────────────────────────────────────────────────────────── */
+@keyframes fire-pulse {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.9), 0 0 40px rgba(239, 68, 68, 0.4);
+  }
+}
+
+@keyframes live-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ───────────────────────────────────────────────────────────
+   16. STATUS DOT
+─────────────────────────────────────────────────────────── */
+.status-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.status-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent-faskes);
+}
+
+.status-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-faskes);
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+.status-dot.danger::before  { background: var(--accent-fire); }
+.status-dot.danger::after   { border-color: var(--accent-fire); }
+.status-dot.warning::before { background: var(--accent-damkar); }
+.status-dot.warning::after  { border-color: var(--accent-damkar); }
+
+/* ───────────────────────────────────────────────────────────
+   17. DASHBOARD SPECIFIC
+─────────────────────────────────────────────────────────── */
+.dash-layout {
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--bg-primary);
+  overflow-y: auto;
+}
+
+.dash-header {
+  margin-bottom: 24px;
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  margin-bottom: 20px;
+  transition: box-shadow var(--transition);
+}
+
+.chart-card:hover {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+.chart-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.table-card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.table-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.table-card table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-card th {
+  padding: 10px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.table-card td {
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(99, 130, 170, 0.07);
+}
+
+.table-card tr:last-child td {
+  border-bottom: none;
+}
+
+.table-card tr:hover td {
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-primary);
+}
+
+/* ───────────────────────────────────────────────────────────
+   18. GENERIC UTILITY COMPONENTS
+─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-fire   { background: rgba(239,68,68,0.2);  color: var(--accent-fire);   border: 1px solid rgba(239,68,68,0.3); }
+.badge-amber  { background: rgba(245,158,11,0.2); color: var(--accent-damkar); border: 1px solid rgba(245,158,11,0.3); }
+.badge-green  { background: rgba(16,185,129,0.2); color: var(--accent-faskes); border: 1px solid rgba(16,185,129,0.3); }
+.badge-cyan   { background: rgba(6,182,212,0.2);  color: var(--accent-route);  border: 1px solid rgba(6,182,212,0.3); }
+.badge-info   { background: rgba(59,130,246,0.2); color: var(--accent-info);   border: 1px solid rgba(59,130,246,0.3); }
+
+.separator {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 0;
+}
+
+.text-fire   { color: var(--accent-fire);   }
+.text-damkar { color: var(--accent-damkar); }
+.text-faskes { color: var(--accent-faskes); }
+.text-route  { color: var(--accent-route);  }
+.text-info   { color: var(--accent-info);   }
+.text-muted  { color: var(--text-muted);    }
+.text-secondary { color: var(--text-secondary); }
+
+.font-mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+.font-bold  { font-weight: 700; }
+
+/* Loading spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent-route);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* Panel scroll spacer */
+.panel-spacer {
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ───────────────────────────────────────────────────────────
+   19. MOBILE RESPONSIVE (≤768px)
+─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .cc-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 56px 1fr;
+  }
+
+  .cc-left,
+  .cc-right {
+    display: none;
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    z-index: 200;
+    width: 300px;
+  }
+
+  .cc-left {
+    left: 0;
+    animation: slide-in-left 0.25s ease-out;
+  }
+
+  .cc-right {
+    right: 0;
+    animation: slide-in-right 0.25s ease-out;
+  }
+
+  .cc-left.open,
+  .cc-right.open {
+    display: flex;
+  }
+
+  .cc-map {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* Mobile toggle buttons */
+  .panel-toggle-left,
+  .panel-toggle-right {
+    display: flex !important;
+    position: fixed;
+    bottom: 20px;
+    z-index: 300;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    border: none;
+    cursor: pointer;
+  }
+
+  .panel-toggle-left {
+    left: 16px;
+    background: var(--accent-fire);
+    color: #fff;
+  }
+
+  .panel-toggle-right {
+    right: 16px;
+    background: var(--accent-route);
+    color: #fff;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cc-nav {
+    display: none;
+  }
+
+  .cc-logo-sub {
+    display: none;
+  }
+
+  .cc-status-bar {
+    gap: 8px;
+  }
+
+  .dispatch-btn span:not(.icon) {
+    display: none;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────
+   20. PANEL TOGGLE BUTTONS (hidden on desktop)
+─────────────────────────────────────────────────────────── */
+.panel-toggle-left,
+.panel-toggle-right {
+  display: none;
+}
+
+/* Mobile overlay backdrop */
+.panel-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 199;
+  backdrop-filter: blur(2px);
+}
+
+.panel-backdrop.open {
+  display: block;
+}
+
+/* ───────────────────────────────────────────────────────────
+   21. DETAIL / INCIDENT INFO PANEL (right panel sections)
+─────────────────────────────────────────────────────────── */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+.info-row + .info-row {
+  border-top: 1px solid rgba(99, 130, 170, 0.08);
+}
+
+.info-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.info-value {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: right;
+  font-weight: 500;
+}
+
+/* Countdown / ETA display */
+.eta-display {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--accent-route);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.eta-unit {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: inherit;
+  margin-left: 2px;
+}
+
+/* ───────────────────────────────────────────────────────────
+   22. LIGHT MODE THEME OVERRIDES & THEME TOGGLE
+─────────────────────────────────────────────────────────── */
+body.light {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-hover: #f1f5f9;
+  --border: rgba(148, 163, 184, 0.25);
+  --border-fire: rgba(239, 68, 68, 0.4);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+body.light .cc-topbar {
+  background: #ffffff !important;
+  border-bottom-color: rgba(239, 68, 68, 0.3) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+body.light .cc-left,
+body.light .cc-right {
+  background: #ffffff !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+body.light .panel-section,
+body.light .rec-section {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+body.light .damkar-card,
+body.light .rec-card,
+body.light .route-option,
+body.light .traffic-panel,
+body.light .kpi-stat-card,
+body.light .dash-box {
+  background: #ffffff !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+body.light .damkar-card:hover,
+body.light .rec-card:hover,
+body.light .route-option:hover {
+  background: #f8fafc !important;
+}
+body.light .search-box input,
+body.light .cc-select,
+body.light input[type="text"] {
+  background: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #0f172a !important;
+}
+body.light .search-box input::placeholder {
+  color: #94a3b8 !important;
+}
+body.light .search-dropdown-cc {
+  background: #ffffff !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+body.light .search-dropdown-cc li {
+  border-color: rgba(148, 163, 184, 0.15) !important;
+  color: #0f172a !important;
+}
+body.light .search-dropdown-cc li:hover {
+  background: #f1f5f9 !important;
+}
+body.light .cc-footer,
+body.light footer {
+  background: #f1f5f9 !important;
+  border-top-color: rgba(148, 163, 184, 0.2) !important;
+  color: #64748b !important;
+}
+body.light .leaflet-popup-content-wrapper,
+body.light .leaflet-popup-tip {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+}
+body.light .leaflet-popup-content {
+  color: #0f172a !important;
+}
+body.light .popup-info-row {
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.3) !important;
+}
+body.light .popup-info-label {
+  color: #64748b !important;
+}
+body.light .popup-info-value {
+  color: #0f172a !important;
+}
+body.light .map-status-chip,
+body.light .map-ctrl-btn {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #0f172a !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+
+/* Theme switch button */
+.theme-switch-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+.theme-switch-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--accent-route);
+}
+body.light .theme-switch-btn {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+body.light .theme-switch-btn:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+/* ── ANIMATED VEHICLE MARKER ON ROUTE ────────────────────── */
+.vehicle-anim-marker {
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+  background: rgba(13, 21, 32, 0.9);
+  border: 1.5px solid var(--accent-route);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.85);
+  transition: transform 0.15s ease-out;
+  cursor: pointer;
+  animation: vehiclePulse 1.6s infinite ease-in-out;
+}
+.vehicle-anim-marker.vehicle-ambulance {
+  border-color: #10b981;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.85);
+}
+@keyframes vehiclePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.95);
+  }
+}
+body.light .vehicle-anim-marker {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #0284c7;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.4);
+}
+
+/* ── QUICK ROUTE SWITCHER TOOLBAR ───────────────────────── */
+.route-switch-toolbar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.route-switch-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.route-switch-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+.route-switch-btn.active {
+  background: rgba(6, 182, 212, 0.18);
+  border-color: var(--accent-route);
+  color: #38bdf8;
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
+}
+.route-switch-btn.active.evac-btn {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: #10b981;
+  color: #34d399;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+}
+body.light .route-switch-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+body.light .route-switch-btn.active {
+  background: rgba(2, 132, 199, 0.15);
+  border-color: #0284c7;
+  color: #0284c7;
+}
+body.light .route-switch-btn.active.evac-btn {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: #10b981;
+  color: #059669;
+}
+
+
+/* ───────────────────────────────────────────────────────────
+   RADIUS JANGKAUAN, ZONA WILAYAH (CHOROPLETH) & KEJADIAN KEBAKARAN
+─────────────────────────────────────────────────────────── */
+
+/* Keterangan standar radius */
+.std-note {
+  margin-top: 8px;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  color: var(--accent-route);
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px dashed rgba(6, 182, 212, 0.35);
+  border-radius: 7px;
+}
+
+/* Badge & keterangan status jangkauan */
+.cov-block { margin: 6px 0 2px; }
+.cov-block.compact { margin-top: 6px; }
+.cov-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.cov-in  { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
+.cov-out { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); }
+.cov-note { margin-top: 4px; font-size: 10.5px; line-height: 1.4; color: var(--text-secondary); }
+.cov-std  { margin-top: 4px; font-size: 9.5px; line-height: 1.35; color: var(--text-muted); }
+body.light .cov-in  { color: #047857; }
+body.light .cov-out { color: #b45309; }
+
+/* Pilihan peta dasar */
+.basemap-radios { display: flex; flex-direction: column; gap: 2px; }
+.bm-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.bm-opt input { accent-color: var(--accent-route); width: 15px; height: 15px; margin: 0; cursor: pointer; }
+.bm-opt:hover { color: var(--text-primary); }
+
+/* Slider kepekatan warna zona */
+.zone-slider { margin-top: 10px; font-size: 11px; color: var(--text-secondary); }
+.zone-slider strong { color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+.zone-slider input[type="range"] {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: var(--accent-route);
+  cursor: pointer;
+}
+
+/* Legenda zona */
+.zone-legend { margin-top: 10px; }
+.zl-bar { height: 10px; border-radius: 6px; border: 1px solid var(--border); }
+.zl-cakupan { background: linear-gradient(90deg, hsl(0,68%,46%), hsl(60,68%,46%), hsl(120,68%,46%)); }
+.zl-kasus   { background: linear-gradient(90deg, hsl(140,38%,78%), hsl(52,85%,58%), hsl(0,85%,48%)); }
+.zl-lab { display: flex; justify-content: space-between; margin-top: 3px; font-size: 9.5px; color: var(--text-muted); }
+.zone-status { margin-top: 8px; font-size: 10px; line-height: 1.4; color: var(--text-muted); }
+
+/* Marker kejadian kebakaran */
+.inc-marker {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  background: radial-gradient(circle, #fb923c, #ea580c);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.75);
+}
+
+/* Popup poligon & kejadian */
+.zone-inc-list { margin: 4px 0 0; padding-left: 16px; font-size: 10.5px; line-height: 1.4; color: var(--text-secondary); }
+.zone-inc-list li { margin-bottom: 4px; }
+.zone-inc-list .zi-date { font-weight: 800; color: var(--text-primary); }
+.zone-inc-list a, .inc-table a { color: var(--accent-route); text-decoration: none; font-weight: 700; }
+.zone-inc-list a:hover, .inc-table a:hover { text-decoration: underline; }
+.inc-line { margin: 5px 0 0; font-size: 10.5px; line-height: 1.4; color: var(--text-secondary); }

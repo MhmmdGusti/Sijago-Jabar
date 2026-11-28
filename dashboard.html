@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SIJAGO JABAR — Dashboard Operasional</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Command Center CSS -->
+<link rel="stylesheet" href="src/css/command-center.css" />
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-primary: #0d1520;
+  --bg-secondary: #111c27;
+  --bg-tertiary: #0a1218;
+  --bg-card: #152333;
+  --bg-card-hover: #1a2d42;
+  --accent-fire: #ef4444;
+  --accent-damkar: #f59e0b;
+  --accent-faskes: #10b981;
+  --accent-route: #06b6d4;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  --border: rgba(99,130,170,0.15);
+  --border-fire: rgba(239,68,68,0.3);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.kpi-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.kpi-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.kpi-stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+.card-fire::after { background: var(--accent-fire); }
+.card-damkar::after { background: var(--accent-damkar); }
+.card-route::after { background: var(--accent-route); }
+.card-faskes::after { background: var(--accent-faskes); }
+
+.dash-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.table-header-cell {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 10px 14px;
+}
+.table-body-cell {
+  padding: 11px 14px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+/* ══ THEME SWITCH (Dark / Light) ═══════════════════════════ */
+.theme-switch-btn{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 11px 3px 3px;cursor:pointer;color:var(--text-secondary);font-size:11px;font-weight:700;font-family:inherit;transition:border-color .2s,color .2s,background .25s;}
+.theme-switch-btn:hover{border-color:var(--accent-route);color:var(--text-primary);}
+.theme-switch-btn:focus-visible{outline:2px solid var(--accent-route);outline-offset:2px;}
+.ts-track{position:relative;width:48px;height:24px;border-radius:999px;background:linear-gradient(135deg,#1e293b,#0b1220);display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:11px;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.08);transition:background .3s;}
+.ts-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.45);transition:transform .3s cubic-bezier(.4,0,.2,1);}
+body.light .ts-track{background:linear-gradient(135deg,#fde68a,#fbbf24);box-shadow:inset 0 0 0 1px rgba(180,83,9,0.25);}
+body.light .ts-thumb{transform:translateX(24px);box-shadow:0 1px 4px rgba(120,53,15,0.4);}
+
+/* ══ LIGHT MODE ════════════════════════════════════════════ */
+body.light{
+  --bg-primary:#eef2f7;--bg-secondary:#ffffff;--bg-tertiary:#ffffff;--bg-card:#ffffff;--bg-card-hover:#eaf0f6;
+  --accent-route:#0891b2;--accent-damkar:#d97706;--accent-faskes:#059669;
+  --text-primary:#0f172a;--text-secondary:#334155;--text-muted:#64748b;
+  --border:rgba(15,23,42,0.13);--border-fire:rgba(220,38,38,0.35);
+  color-scheme:light;
+}
+body.dark{color-scheme:dark;}
+body{transition:background-color .25s,color .25s;}
+body.light .kpi-stat-card:hover{box-shadow:0 8px 24px rgba(15,23,42,0.12);}
+body.light .kpi-stat-card,body.light .dash-box{box-shadow:0 1px 3px rgba(15,23,42,0.08);}
+body.light [class*="bg-[#0a1218]"]{background-color:#ffffff!important;}
+body.light .text-white:not([class*="from-red-600"]){color:var(--text-primary)!important;}
+body.light [class*="hover:text-white"]:hover{color:var(--text-primary)!important;}
+body.light [class*="text-[#94a3b8]"]{color:#475569!important;}
+body.light [class*="text-[#475569]"]{color:#64748b!important;}
+body.light [class*="text-[#06b6d4]"]{color:#0891b2!important;}
+body.light [class*="text-[#f59e0b]"]{color:#b45309!important;}
+body.light [class*="placeholder-[#475569]"]::placeholder{color:#64748b;}
+body.light .text-emerald-400{color:#047857!important;}
+body.light .text-red-300{color:#b91c1c!important;}
+body.light .text-amber-300{color:#b45309!important;}
+body.light [class*="bg-white/"]{background-color:rgba(15,23,42,0.05)!important;}
+body.light [class*="bg-black/"]{background-color:rgba(15,23,42,0.06)!important;}
+body.light [class*="hover:bg-white/"]:hover{background-color:rgba(15,23,42,0.09)!important;}
+body.light [class*="border-[rgba(99,130,170"]{border-color:var(--border)!important;}
+body.light [class*="bg-[#06b6d4]/"]{background-color:rgba(8,145,178,0.12)!important;}
+
+/* ══ LOGO ADAPTIF SIJAGO JABAR (Light / Dark) ══════════════ */
+.sj-logo{display:inline-flex;align-items:center;gap:8px;line-height:1;text-decoration:none;user-select:none;}
+.sj-mark{display:block;flex-shrink:0;}
+.sj-word{font-family:'Barlow Condensed','Oswald','Arial Narrow',Impact,sans-serif;font-weight:800;font-size:23px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;line-height:1;}
+.sj-a{color:#ffffff;transition:color .25s;}
+body.light .sj-a{color:#0f172a;}
+.sj-b{background:linear-gradient(180deg,#ff8a00,#ef233c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}
+
+/* ══ Lenis (smooth scroll) ══ */
+html.lenis,html.lenis body{height:auto;}
+html.lenis.lenis-smooth{scroll-behavior:auto!important;}
+[data-lenis-prevent]{overscroll-behavior:contain;}
+html.lenis-stopped{overflow:hidden;}
+/* ══ Riwayat Laporan SOS ══ */
+@keyframes sos-new-flash{0%{background:rgba(239,68,68,.38);}100%{background:transparent;}}
+.sos-row-new{animation:sos-new-flash 2.6s ease-out 1;}
+.sos-act{font-size:10px;font-weight:700;padding:4px 9px;border-radius:6px;border:1px solid rgba(6,182,212,.3);background:rgba(6,182,212,.1);color:#06b6d4;cursor:pointer;white-space:nowrap;transition:background .2s;}
+.sos-act:hover{background:rgba(6,182,212,.22);}
+.sos-act.fk{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.1);color:#10b981;}
+body.light .sos-act{color:#0891b2;}
+body.light .sos-act.fk{color:#047857;}
+
+/* ══════════ LIQUID GLASS — variabel material ══════════ */
+body{--g-bg:linear-gradient(135deg,var(--g-fill-1) 0%,var(--g-fill-2) 100%);}
+body.light{--g-fill-1:rgba(255,255,255,.70);--g-fill-2:rgba(255,255,255,.40);--g-border:rgba(255,255,255,.50);--g-border-soft:rgba(255,255,255,.40);--g-hi:rgba(255,255,255,.9);
+  --g-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -1px 1px rgba(255,255,255,.28),0 0 0 .5px rgba(15,23,42,.07),0 8px 32px rgba(15,23,42,.10);
+  --g-text:#0f172a;--g-inner:rgba(255,255,255,.38);--g-strong:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.70));
+  --g-gloss:linear-gradient(135deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 72%,rgba(255,255,255,.16) 100%);}
+body.dark{--g-fill-1:rgba(36,52,76,.62);--g-fill-2:rgba(15,23,42,.40);--g-border:rgba(255,255,255,.22);--g-border-soft:rgba(255,255,255,.14);--g-hi:rgba(255,255,255,.4);
+  --g-shadow:inset 0 1px 1px rgba(255,255,255,.32),inset 0 -1px 1px rgba(255,255,255,.04),0 8px 32px rgba(0,0,0,.42);
+  --g-text:#f1f5f9;--g-inner:rgba(255,255,255,.06);--g-strong:linear-gradient(135deg,rgba(18,30,52,.92),rgba(12,20,36,.84));
+  --g-gloss:linear-gradient(135deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 36%,rgba(255,255,255,0) 72%,rgba(255,255,255,.05) 100%);}
+
+/* ══════════ DASHBOARD — Liquid Glass ══════════ */
+@keyframes dash-drift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(-8vmax,6vmax) scale(1.12);}}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(55vmax 38vmax at 5% 4%,rgba(255,138,0,.26),transparent 60%),radial-gradient(48vmax 36vmax at 95% 8%,rgba(6,182,212,.24),transparent 60%),
+  radial-gradient(58vmax 42vmax at 85% 98%,rgba(99,102,241,.20),transparent 60%),radial-gradient(42vmax 32vmax at 6% 94%,rgba(239,35,60,.14),transparent 60%);}
+body.dark::before{background:radial-gradient(55vmax 38vmax at 5% 4%,rgba(255,138,0,.18),transparent 60%),radial-gradient(48vmax 36vmax at 95% 8%,rgba(6,182,212,.16),transparent 60%),
+  radial-gradient(58vmax 42vmax at 85% 98%,rgba(99,102,241,.18),transparent 60%),radial-gradient(42vmax 32vmax at 6% 94%,rgba(239,35,60,.10),transparent 60%);}
+body::after{content:'';position:fixed;left:34%;top:22%;width:44vmax;height:44vmax;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,200,61,.22),transparent 66%);filter:blur(30px);animation:dash-drift 26s ease-in-out infinite alternate;}
+@media (prefers-reduced-motion:reduce){body::after{animation:none;}}
+
+body.light .kpi-stat-card,body.dark .kpi-stat-card,body.light .dash-box,body.dark .dash-box{
+  position:relative;isolation:isolate;background:var(--g-bg);border:1px solid var(--g-border);border-radius:20px;box-shadow:var(--g-shadow);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);}
+body.light .kpi-stat-card::before,body.dark .kpi-stat-card::before,body.light .dash-box::before,body.dark .dash-box::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--g-gloss);}
+body.light .kpi-stat-card:hover,body.dark .kpi-stat-card:hover{box-shadow:var(--g-shadow),0 16px 40px rgba(15,23,42,.18);}
+body.light .dash-box .rounded-lg.p-3,body.dark .dash-box .rounded-lg.p-3{background:var(--g-inner);border-color:var(--g-border-soft);}
+body.light .dash-box .rounded-lg.p-3{border-radius:16px;}
+
+body.light header.cc-topbar,body.dark header.cc-topbar,body.light footer,body.dark footer{
+  background:var(--g-bg)!important;color:var(--g-text);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--g-shadow);}
+body.light header.cc-topbar,body.dark header.cc-topbar{border-bottom:1px solid var(--g-border)!important;}
+body.light footer,body.dark footer{border-top:1px solid var(--g-border)!important;}
+body.light .theme-switch-btn,body.dark .theme-switch-btn{background:var(--g-bg);border:1px solid var(--g-border);box-shadow:inset 0 1px 1px var(--g-hi);}
+body.light .table-header-cell,body.dark .table-header-cell{color:var(--text-secondary);}
+body.dark .table-header-cell{color:#cbd5e1;}
+html.lg-refract body header.cc-topbar,html.lg-refract body .kpi-stat-card{
+  backdrop-filter:blur(16px) saturate(180%) url(#lg-refract);-webkit-backdrop-filter:blur(16px) saturate(180%) url(#lg-refract);}
+
+/* ══════════ LIQUID GLASS DOCK — gelembung kaca cair yang bisa digeser (aksen merah Damkar) ══════════ */
+.lg-dock{--lg-h:34px;--lg-bg:rgba(255,255,255,.72);--lg-bd:rgba(255,255,255,.65);--lg-fg:#1e293b;--lg-red:#dc2626;--lg-rim:rgba(255,255,255,.95);
+  position:relative;display:inline-flex!important;align-items:center;gap:0!important;padding:5px;border-radius:9999px;isolation:isolate;
+  background:var(--lg-bg);border:1px solid var(--lg-bd);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 8px 28px rgba(15,23,42,.12);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+body.dark .lg-dock{--lg-bg:rgba(18,22,30,.72);--lg-bd:rgba(255,255,255,.16);--lg-fg:#e2e8f0;--lg-red:#ff3b52;--lg-rim:rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 8px 28px rgba(0,0,0,.45);}
+.lg-items{position:relative;display:flex;align-items:center;gap:2px;z-index:1;}
+.lg-items:not(.lg-clone){-webkit-mask-image:linear-gradient(90deg,#000 var(--mx0,-1px),transparent var(--mx0,-1px),transparent var(--mx1,-1px),#000 var(--mx1,-1px));
+  mask-image:linear-gradient(90deg,#000 var(--mx0,-1px),transparent var(--mx0,-1px),transparent var(--mx1,-1px),#000 var(--mx1,-1px));}
+body .lg-dock .lg-item{display:inline-flex!important;align-items:center;gap:8px;height:var(--lg-h)!important;padding:0 18px!important;margin:0!important;border:0!important;border-radius:9999px!important;
+  background:transparent!important;color:var(--lg-fg)!important;font:700 13px/1 'Inter',sans-serif!important;letter-spacing:0;white-space:nowrap;text-decoration:none!important;
+  cursor:pointer;position:relative;box-shadow:none!important;transition:opacity .2s;-webkit-tap-highlight-color:transparent;}
+body .lg-dock .lg-item:hover{opacity:.82;}
+body .lg-dock .lg-item:focus-visible{outline:2px solid var(--lg-red);outline-offset:1px;}
+body .lg-dock .lg-item svg{flex-shrink:0;}
+.lg-drop{position:absolute;left:0;top:0;z-index:2;pointer-events:none;border-radius:9999px;overflow:hidden;will-change:left,width,transform;
+  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.14) 42%,rgba(255,255,255,.30) 100%);border:1px solid rgba(255,255,255,.88);
+  box-shadow:inset 0 2px 2px var(--lg-rim),inset 0 -2px 4px rgba(255,255,255,.55),inset 0 0 14px rgba(239,35,60,.30),0 6px 20px rgba(239,35,60,.28),0 2px 6px rgba(15,23,42,.18);
+  backdrop-filter:saturate(220%) brightness(1.1) contrast(1.04);-webkit-backdrop-filter:saturate(220%) brightness(1.1) contrast(1.04);}
+body.dark .lg-drop{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));border-color:rgba(255,255,255,.42);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.6),inset 0 -2px 4px rgba(255,255,255,.25),inset 0 0 18px rgba(239,35,60,.42),0 6px 22px rgba(239,35,60,.35),0 2px 6px rgba(0,0,0,.4);}
+.lg-drop::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 90% at 50% -12%,rgba(255,255,255,.55),transparent 55%);}
+html.lg-refract .lg-drop{backdrop-filter:saturate(220%) brightness(1.1) url(#lg-droplet);-webkit-backdrop-filter:saturate(220%) brightness(1.1) url(#lg-droplet);}
+.lg-lens{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;}
+.lg-clone{position:absolute;pointer-events:none;}
+.lg-clone .lg-item{pointer-events:none;}
+body .lg-dock .lg-lens .lg-item{color:var(--lg-red)!important;font-weight:800!important;text-shadow:0 0 12px rgba(239,35,60,.45);opacity:1;}
+body .lg-dock .lg-lens .lg-item svg{filter:drop-shadow(0 0 5px rgba(239,35,60,.55));}
+
+
+/* tepi pelangi tipis ala lensa kaca (aberasi kromatik) */
+.lg-drop::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;opacity:.9;filter:blur(.6px);
+  background:conic-gradient(from 200deg,rgba(255,70,110,.75),rgba(255,190,90,.55),rgba(90,210,255,.75),rgba(170,120,255,.65),rgba(255,70,110,.75));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);}
+body .lg-dock .lg-lens .lg-item{text-shadow:-1px 0 rgba(0,200,255,.40),1px 0 rgba(255,40,70,.50),0 0 12px rgba(239,35,60,.45);}
+
+/* penyesuaian tempat pemakaian */
+header nav.lg-dock{--lg-h:28px;padding:4px;}
+header nav.lg-dock .lg-item{padding:0 14px!important;font-size:12px!important;}
+:is(body.view-map,body.view-landing) .sos-tabs.lg-dock{--lg-h:32px;margin:18px 0 4px;background:var(--lg-bg);padding:5px;}
+:is(body.view-map,body.view-landing) .sos-tabs.lg-dock .sos-tab.active{background:transparent!important;color:var(--lg-fg)!important;}
+.lp-nav .lg-dock{margin-right:4px;}
+@media (max-width:1500px){.lg-h1500{display:none;}}
+@media (max-width:1250px){.lg-h1250{display:none;}}
+@media (max-width:640px){.lp-nav .lg-txt{display:none;}}
+</style>
+</head>
+<body class="light flex flex-col min-h-screen">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="lg-refract" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="2" result="soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+<script>
+// Refraksi (backdrop-filter: url()) hanya diaktifkan di mesin Chromium; peramban lain memakai blur + saturasi.
+(function(){try{if(window.chrome&&CSS.supports('backdrop-filter','blur(1px)'))document.documentElement.classList.add('lg-refract');}catch(e){}})();
+</script>
+
+<script>
+// Terapkan tema tersimpan sebelum render pertama (mencegah kedip gelap → terang)
+try {
+  var __t = localStorage.getItem('sijago_theme');
+  if (__t === 'dark') { document.body.classList.remove('light'); document.body.classList.add('dark'); }
+  document.documentElement.setAttribute('data-theme', __t === 'dark' ? 'dark' : 'light');
+} catch (e) {}
+</script>
+
+  <!-- ══ TOPBAR ══════════════════════════════════════════════ -->
+  <header class="cc-topbar flex items-center justify-between px-4 py-2 border-b border-[rgba(239,68,68,0.3)] bg-[#0a1218] sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <a class="sj-logo" href="#" onclick="return false;" aria-label="SIJAGO JABAR"><svg class="sj-mark" viewBox="0 0 64 80" width="30" height="38" aria-hidden="true" focusable="false">
+<defs><linearGradient id="sjFlameD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a00"/><stop offset=".55" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ef233c"/></linearGradient></defs>
+<path fill="url(#sjFlameD)" d="M32 79C32 79 6 53 6 35C6 25 11 18 17 13C17 20 20 24 24 25C22 17 25 8 33 1C33 10 39 15 43 20C45 17 46 13 45 9C53 15 58 24 58 35C58 53 32 79 32 79Z"/>
+<circle cx="32" cy="37" r="15" fill="#fff"/>
+<path fill="url(#sjFlameD)" d="M31 25C37 26 42 31 41 37C40.5 40 38 42 35.5 42.5C37 40 36.500 37 34 35.500C34.500 38 33 40.500 30.500 41.500L30 47L26.500 47L27.500 41C25.500 36 27 29 31 25Z"/>
+<circle cx="35.500" cy="31" r=".9" fill="#fff"/><circle cx="36.500" cy="34" r=".9" fill="#fff"/>
+</svg><span class="sj-word"><span class="sj-a">SIJAGO</span> <span class="sj-b">JABAR</span></span></a>
+    </div>
+
+    <!-- Navigation tabs -->
+    <nav class="flex items-center gap-2">
+      <a href="index.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold text-[#94a3b8] hover:text-white hover:bg-white/5 transition">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 20.42L2.79 14.21L4.21 12.79L9 17.58L19.79 6.79L21.21 8.21L9 20.42Z"/></svg>
+        Peta Live (Interaktif)
+      </a>
+      <a href="dashboard.html" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold text-[#06b6d4] bg-[#06b6d4]/10 border-b-2 border-[#06b6d4] transition">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Dashboard Operasional
+      </a>
+    </nav>
+
+    <!-- Status & Dispatch -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 text-xs font-bold text-emerald-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Sistem Siaga Aktif
+      </div>
+      <span class="text-[10px] text-[#475569]">• Real-time</span>
+
+      <!-- 🌗 THEME SWITCHER -->
+      <button class="theme-switch-btn" id="themeToggleBtn" type="button" role="switch" aria-checked="false" aria-label="Mode Terang" onclick="toggleDashboardTheme()" title="Ganti Mode Gelap / Terang">
+        <span class="ts-track" aria-hidden="true"><span>☀️</span><span>🌙</span><span class="ts-thumb"></span></span>
+        <span id="themeToggleText">Gelap</span>
+      </button>
+
+      <a href="index.html" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-extrabold text-xs px-4 py-2 rounded-lg shadow-[0_0_14px_rgba(220,38,38,0.4)] transition">
+        🚨 BUKA PETA / KIRIM DISPATCH
+      </a>
+    </div>
+  </header>
+
+  <!-- ══ MAIN DASHBOARD CONTENT ════════════════════════════════ -->
+  <main class="flex-1 p-5 max-w-[1600px] w-full mx-auto space-y-5">
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-black text-white tracking-wide">RINGKASAN OPERASIONAL PEMADAM KEBAKARAN JAWA BARAT</h2>
+        <p class="text-xs text-[#94a3b8] mt-0.5">Monitoring kesiapan armada, integrasi fasilitas kesehatan, dan log respon darurat terintegrasi.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-[#94a3b8]">Terakhir diperbarui:</span>
+        <span id="lastUpdated" class="font-mono text-[#06b6d4] font-bold">Memuat...</span>
+        <button onclick="loadDashboardData()" class="ml-2 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-[rgba(99,130,170,0.2)] rounded text-[11px] text-white transition">
+          🔄 Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ KPI CARDS ═════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <!-- Card 1: Insiden / Pos Damkar -->
+      <div class="kpi-stat-card card-fire">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">TOTAL POS &amp; MAKO DAMKAR</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold">Jawa Barat</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span class="text-3xl font-black text-white font-mono" id="statDamkar">...</span>
+          <span class="text-xs text-[#94a3b8]">Titik Siaga</span>
+        </div>
+        <div class="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400" id="statDamkarSub">
+          <span>✓</span> Memuat rincian Mako &amp; Pos...
+        </div>
+      </div>
+
+      <!-- Card 2: Faskes Terintegrasi -->
+      <div class="kpi-stat-card card-faskes">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">FASKES TERINTEGRASI</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">RS &amp; Puskesmas</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span class="text-3xl font-black text-white font-mono" id="statFaskes">...</span>
+          <span class="text-xs text-[#94a3b8]">Titik Rujukan</span>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-[11px] text-[#94a3b8]">
+          <span id="statRS">... RS</span>
+          <span id="statPuskesmas">... Puskesmas</span>
+          <span id="statKlinik">... Klinik</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Rata-rata Response Time -->
+      <div class="kpi-stat-card card-route">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">RATA-RATA RESPONSE TIME</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Target &lt;15 Mnt</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span class="text-3xl font-black text-[#06b6d4] font-mono">7.5</span>
+          <span class="text-xs text-[#94a3b8]">Menit</span>
+        </div>
+        <div class="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
+          <span>📉</span> 1.2 Menit lebih cepat dari standar SPM
+        </div>
+      </div>
+
+      <!-- Card 4: Kesiagaan Armada -->
+      <div class="kpi-stat-card card-damkar">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">STATUS KESIAGAAN ARMADA</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Kondisi Prima</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span class="text-3xl font-black text-[#f59e0b] font-mono">94%</span>
+          <span class="text-xs text-[#94a3b8]">Unit Ready</span>
+        </div>
+        <div class="mt-2 flex items-center gap-1.5 text-[11px] text-[#94a3b8]">
+          <span>🚒</span> 18 Armada siap patroli / stand by
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ CHARTS SECTION ════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      
+      <!-- Chart 1: Distribusi Pos Damkar per Kab/Kota (2 Cols) -->
+      <div class="dash-box lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Distribusi Pos &amp; Mako Damkar di Jawa Barat</h3>
+            <p class="text-[11px] text-[#94a3b8]">Sebaran Pos/Mako per wilayah administrasi: titik Terverifikasi vs Estimasi Wilayah (10 wilayah teratas)</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded bg-white/5 border border-[rgba(99,130,170,0.2)] text-[#06b6d4] font-mono">
+            <span id="statWilayahLabel">... Wilayah</span>
+          </span>
+        </div>
+        <div class="h-64">
+          <canvas id="chartWilayah"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Tren Insiden & Respon Mingguan (1 Col) -->
+      <div class="dash-box">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Tren Insiden &amp; Respon</h3>
+            <p class="text-[11px] text-[#94a3b8]">Grafik mingguan panggilan darurat</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded bg-red-500/20 text-red-300 font-bold">
+            Live
+          </span>
+        </div>
+        <div class="h-64">
+          <canvas id="chartTren"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ KEJADIAN KEBAKARAN 2025–2026 & JANGKAUAN RADIUS ══ -->
+    <div>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-1 mb-3">
+        <div>
+          <h2 class="text-base font-black text-white tracking-wide">KEJADIAN KEBAKARAN 2025–2026 &amp; JANGKAUAN RADIUS</h2>
+          <p class="text-[11px] text-[#94a3b8]">Dataset awal bersumber berita media (bukan statistik resmi). Koordinat kasus adalah perkiraan, sehingga jarak dan status bersifat indikatif.</p>
+        </div>
+        <span class="text-[11px] px-2.5 py-1 rounded bg-white/5 border border-[rgba(99,130,170,0.2)] text-[#06b6d4] font-mono font-bold" id="stdRadiusLabel">Standar Jangkauan: Mako ≤ 10 km | Pos ≤ 5 km</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="kpi-stat-card card-fire">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">TOTAL KASUS TERDOKUMENTASI</span>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span class="text-3xl font-black text-white font-mono" id="incTotal">...</span>
+            <span class="text-xs text-[#94a3b8]">Kasus</span>
+          </div>
+          <div class="mt-2 text-[11px] text-[#94a3b8]" id="incSub">Memuat...</div>
+        </div>
+        <div class="kpi-stat-card card-route">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">RATA-RATA JARAK POS → KEJADIAN</span>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span class="text-3xl font-black text-[#06b6d4] font-mono" id="incAvg">...</span>
+            <span class="text-xs text-[#94a3b8]">km (garis lurus)</span>
+          </div>
+          <div class="mt-2 text-[11px] text-[#94a3b8]">Ke pos/mako terdekat dari titik kasus</div>
+        </div>
+        <div class="kpi-stat-card card-faskes">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">✅ DALAM JANGKAUAN</span>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span class="text-3xl font-black text-emerald-400 font-mono" id="incDalamPct">...</span>
+            <span class="text-xs text-[#94a3b8]" id="incDalamN"></span>
+          </div>
+          <div class="mt-2 text-[11px] text-[#94a3b8]">Dalam radius standar Mako/Pos</div>
+        </div>
+        <div class="kpi-stat-card card-damkar">
+          <span class="text-[10px] font-bold tracking-widest text-[#94a3b8] uppercase">⚠️ DI LUAR JANGKAUAN</span>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span class="text-3xl font-black text-[#f59e0b] font-mono" id="incLuarPct">...</span>
+            <span class="text-xs text-[#94a3b8]" id="incLuarN"></span>
+          </div>
+          <div class="mt-2 text-[11px] text-[#94a3b8]">Melebihi batas radius standar</div>
+        </div>
+      </div>
+
+      <!-- ══ GRAFIK BATANG: KEJADIAN KEBAKARAN & JANGKAUAN RADIUS ══ -->
+      <div class="dash-box mt-5">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Grafik Batang: Kejadian Kebakaran 2025–2026 &amp; Jangkauan Radius</h3>
+            <p class="text-[11px] text-[#94a3b8]">Klik batang untuk menyaring tabel log berita di bawah. Klik lagi (atau tombol Reset) untuk membatalkan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2" id="incFilterBar">
+            <span id="incFilterInfo" class="text-[11px] text-[#94a3b8]"></span>
+            <span id="incFilterChips" class="flex flex-wrap gap-1.5"></span>
+            <button id="incResetBtn" onclick="resetIncFilter()" class="hidden px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-[rgba(99,130,170,0.2)] rounded text-[11px] text-white transition">Reset filter</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-3 text-[11px] text-[#94a3b8]" id="rangeLegendDash">
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#10b981"></span><b class="text-white">Dekat</b> ≤ 3 km — respons sangat cepat</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#f59e0b"></span><b class="text-white">Sedang</b> &gt; 3 km s.d. 5 km (Pos) / 10 km (Mako) — dalam jangkauan standar</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#ef4444"></span><b class="text-white">Jauh</b> &gt; 5 km (Pos) / &gt; 10 km (Mako) — di luar jangkauan ideal</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="rounded-lg border border-[rgba(99,130,170,0.2)] p-3">
+            <h4 class="text-xs font-bold text-white uppercase tracking-wider">Dalam vs Di Luar Jangkauan</h4>
+            <p class="text-[11px] text-[#94a3b8] mb-2">Dirinci per kategori jarak (Dekat / Sedang / Jauh)</p>
+            <div class="h-64"><canvas id="chartJangkauan"></canvas></div>
+            <div class="mt-2 text-[11px] text-[#94a3b8]" id="rangeCounts"></div>
+          </div>
+          <div class="lg:col-span-2 rounded-lg border border-[rgba(99,130,170,0.2)] p-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider" id="chart2Title">Kasus per Kabupaten/Kota</h4>
+                <p class="text-[11px] text-[#94a3b8] mb-2" id="chart2Sub">Dibagi menurut status jangkauan (10 wilayah teratas)</p>
+              </div>
+              <div class="flex gap-1">
+                <button id="modeWilayahBtn" onclick="setIncChartMode('wilayah')" class="px-2.5 py-1 rounded text-[11px] font-bold border border-[#06b6d4]/40 bg-[#06b6d4]/15 text-[#06b6d4]">Per Kab/Kota</button>
+                <button id="modeBulanBtn" onclick="setIncChartMode('bulan')" class="px-2.5 py-1 rounded text-[11px] font-bold border border-[rgba(99,130,170,0.2)] bg-white/5 text-[#94a3b8]">Per Bulan</button>
+              </div>
+            </div>
+            <div class="h-64"><canvas id="chartInsidenWilayah"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-box mt-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Log Berita Kejadian Kebakaran</h3>
+            <p class="text-[11px] text-[#94a3b8]">Setiap baris menautkan ke sumber berita referensi (buka di tab baru)</p>
+          </div>
+          <button id="incToggleBtn" onclick="toggleIncidentRows()" class="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-[rgba(99,130,170,0.2)] rounded text-[11px] text-white transition">Tampilkan semua</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse inc-table">
+            <thead>
+              <tr class="bg-black/30 border-b border-[rgba(99,130,170,0.2)]">
+                <th class="table-header-cell">Tanggal</th>
+                <th class="table-header-cell">Judul / Lokasi</th>
+                <th class="table-header-cell">Kab/Kota</th>
+                <th class="table-header-cell text-center">Jarak ke Pos</th>
+                <th class="table-header-cell text-center">Kategori Jarak</th>
+                <th class="table-header-cell text-center">Status Jangkauan</th>
+                <th class="table-header-cell">Sumber Referensi</th>
+              </tr>
+            </thead>
+            <tbody id="tableInsidenBody">
+              <tr><td colspan="7" class="text-center py-6 text-xs text-[#94a3b8]">Memuat data kejadian...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RIWAYAT LAPORAN SOS (real-time dari Peta Live) ══ -->
+    <div class="dash-box" id="sosHistoryBox">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Riwayat Laporan SOS</h3>
+          <p class="text-[11px] text-[#94a3b8]">Laporan darurat dari Peta Live tercatat real-time dan tersimpan di peramban ini (prototipe)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Real-time</span>
+          <span class="text-[11px] px-2.5 py-1 rounded bg-white/5 border border-[rgba(99,130,170,0.2)] text-[#06b6d4] font-mono font-bold" id="sosHistCount">0 laporan</span>
+          <button id="sosHistToggle" class="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-[rgba(99,130,170,0.2)] rounded text-[11px] text-white transition hidden">Tampilkan semua</button>
+          <button id="sosHistClear" class="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-[rgba(99,130,170,0.2)] rounded text-[11px] text-white transition">Hapus riwayat</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-black/30 border-b border-[rgba(99,130,170,0.2)]">
+              <th class="table-header-cell">Waktu &amp; ID</th>
+              <th class="table-header-cell">Mode / Jenis</th>
+              <th class="table-header-cell">Lokasi TKP</th>
+              <th class="table-header-cell">Damkar Tujuan (113)</th>
+              <th class="table-header-cell">RS / Ambulan (119)</th>
+              <th class="table-header-cell">Pelapor / Catatan</th>
+              <th class="table-header-cell text-center">Status</th>
+              <th class="table-header-cell text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="sosHistBody">
+            <tr><td colspan="8" class="text-center py-6 text-xs text-[#94a3b8]">Belum ada laporan SOS.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ BOTTOM SECTION: MONITORING TABLE & ACTIVITY LOG ════════ -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      
+      <!-- Monitoring Pos & Mako Table (2 Cols) -->
+      <div class="dash-box lg:col-span-2 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Daftar Monitoring Pos &amp; Mako Terpilih</h3>
+            <p class="text-[11px] text-[#94a3b8]">Status operasional, standar radius (Mako ≤ 10 km | Pos ≤ 5 km), dan kasus dalam radius</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="tableSearch" placeholder="Cari pos/kota..." oninput="filterTable()" class="bg-white/5 border border-[rgba(99,130,170,0.2)] rounded px-2.5 py-1 text-xs text-white placeholder-[#475569] outline-none focus:border-[#06b6d4]" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-black/30 border-b border-[rgba(99,130,170,0.2)]">
+                <th class="table-header-cell">Nama Pos / Mako</th>
+                <th class="table-header-cell">Kab/Kota</th>
+                <th class="table-header-cell text-center">Tipe</th>
+                <th class="table-header-cell text-center">Sumber Data</th>
+                <th class="table-header-cell text-center">Standar Radius</th>
+                <th class="table-header-cell text-center">Kasus dlm Radius</th>
+                <th class="table-header-cell text-center">Armada</th>
+                <th class="table-header-cell text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tablePosBody">
+              <tr>
+                <td colspan="8" class="text-center py-8 text-xs text-[#94a3b8]">Memuat data pos damkar...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Activity Log & Quick Action (1 Col) -->
+      <div class="dash-box flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Log Aktivitas Terbaru</h3>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="p-2.5 rounded bg-white/5 border-l-2 border-red-500">
+              <div class="flex items-center justify-between text-[#94a3b8] text-[10px]">
+                <span>Panggilan Masuk</span>
+                <span class="font-mono">11:15 WIB</span>
+              </div>
+              <p class="font-semibold text-white mt-1">Laporan Asap Tebal di Sektor Selatan</p>
+              <p class="text-[11px] text-[#94a3b8]">Disposisi ke Mako Terdekat</p>
+            </div>
+
+            <div class="p-2.5 rounded bg-white/5 border-l-2 border-amber-500">
+              <div class="flex items-center justify-between text-[#94a3b8] text-[10px]">
+                <span>Armada Deployed</span>
+                <span class="font-mono">10:48 WIB</span>
+              </div>
+              <p class="font-semibold text-white mt-1">Armada M-02 &amp; P-04 Bergerak</p>
+              <p class="text-[11px] text-[#94a3b8]">Patroli Siaga Karhutla</p>
+            </div>
+
+            <div class="p-2.5 rounded bg-white/5 border-l-2 border-emerald-500">
+              <div class="flex items-center justify-between text-[#94a3b8] text-[10px]">
+                <span>Integrasi Faskes</span>
+                <span class="font-mono">09:30 WIB</span>
+              </div>
+              <p class="font-semibold text-white mt-1" id="logFaskesText">Sinkronisasi data Faskes Rujukan Jawa Barat</p>
+              <p class="text-[11px] text-[#94a3b8]">Overpass &amp; Curated OSM Dataset Ready</p>
+            </div>
+
+            <div class="p-2.5 rounded bg-white/5 border-l-2 border-cyan-500">
+              <div class="flex items-center justify-between text-[#94a3b8] text-[10px]">
+                <span>Sistem Routing</span>
+                <span class="font-mono">08:00 WIB</span>
+              </div>
+              <p class="font-semibold text-white mt-1">Engine Multi-Rute &amp; Traffic-Aware Aktif</p>
+              <p class="text-[11px] text-[#94a3b8]">OSRM + Peak-Hour Factor &amp; TomTom/Mapbox ready</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick navigation to live map -->
+        <div class="pt-3 border-t border-[rgba(99,130,170,0.2)]">
+          <a href="index.html" class="w-full block text-center py-2.5 px-4 rounded-lg bg-[#06b6d4]/15 hover:bg-[#06b6d4]/25 border border-[#06b6d4]/30 text-[#06b6d4] font-bold text-xs transition">
+            🗺 Buka Peta Interaktif &amp; Rute Darurat
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ══ FOOTER ═══════════════════════════════════════════════ -->
+  <footer class="bg-[#0a1218] border-t border-[rgba(99,130,170,0.15)] py-3 px-5 text-center text-xs text-[#475569] flex flex-col sm:flex-row items-center justify-between gap-2">
+    <span>SIJAGO JABAR — Sistem Informasi Jangkauan Geospasial Pemadam Kebakaran</span>
+    <span class="font-mono text-[11px]">Siaga 24 Jam • Call Center 113 / 112</span>
+  </footer>
+
+  <!-- ══ DASHBOARD LOGIC SCRIPT ════════════════════════════════ -->
+  <script>
+    let rawDamkarData = [];
+    let rawFaskesData = [];
+    let wilayahChartInstance = null;
+    let trenChartInstance = null;
+    let insidenChartInstance = null;
+    let statsPerKab = [];          // dari /api/stats (dihitung dari baris aktual MySQL)
+    let jangkauanChartInstance = null;
+    let rawIncidents = [];
+    let incShowAll = false;
+    let incChartMode = 'wilayah';                                  // 'wilayah' | 'bulan'
+    let incFilter = { status: null, kategori: null, kab: null, bulan: null };
+    const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const RANGE_COLOR = { Dekat: '#10b981', Sedang: '#f59e0b', Jauh: '#ef4444' };
+    function bulanLabel(ym) { const [y, m] = String(ym).split('-'); return `${BULAN_ID[(parseInt(m, 10) || 1) - 1]} ${y}`; }
+
+    // Kategori jarak: dari server (kategori_jarak); jika tidak ada dihitung dari jarak & tipe pos acuan
+    function kategoriOf(x) {
+      const j = x.jangkauan;
+      if (!j) return null;
+      if (j.kategori_jarak) return j.kategori_jarak;
+      const tipe = j.acuan_tipe || j.tipe || 'Pos';
+      const km = j.acuan_km !== undefined ? j.acuan_km : j.jarak_km;
+      const batas = RADIUS_STANDAR[tipe] || RADIUS_STANDAR.Pos;
+      return km <= 3 ? 'Dekat' : (km <= batas ? 'Sedang' : 'Jauh');
+    }
+    const isDalam = (x) => x.jangkauan && x.jangkauan.status === 'DALAM_JANGKAUAN';
+    const RADIUS_STANDAR = { Mako: 10, Pos: 5 };
+
+    function hav(lat1, lon1, lat2, lon2) {
+      const t = (x) => x * Math.PI / 180;
+      const a = Math.sin(t(lat2 - lat1) / 2) ** 2 + Math.cos(t(lat1)) * Math.cos(t(lat2)) * Math.sin(t(lon2 - lon1) / 2) ** 2;
+      return 12742 * Math.asin(Math.sqrt(a));
+    }
+    function esc(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+    function fmtTanggal(iso) {
+      try { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; }
+    }
+
+    // ── THEME SWITCHER LOGIC ──────────────────────────────────────────
+    function applyDashboardTheme(mode, persist) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light', isLight);
+      document.body.classList.toggle('dark', !isLight);
+
+      const btn = document.getElementById('themeToggleBtn');
+      const textEl = document.getElementById('themeToggleText');
+      if (btn) {
+        btn.setAttribute('aria-checked', String(isLight));
+        btn.setAttribute('aria-label', isLight ? 'Mode Terang aktif. Klik untuk Mode Gelap' : 'Mode Gelap aktif. Klik untuk Mode Terang');
+        btn.title = isLight ? 'Beralih ke Mode Gelap' : 'Beralih ke Mode Terang';
+      }
+      if (textEl) textEl.textContent = isLight ? 'Terang' : 'Gelap';
+
+      if (persist !== false) {
+        try { localStorage.setItem('sijago_theme', mode); } catch (e) {}
+      }
+
+      const tickColor = isLight ? '#475569' : '#94a3b8';
+      const gridColor = isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(99, 130, 170, 0.1)';
+
+      if (wilayahChartInstance && wilayahChartInstance.options && wilayahChartInstance.options.scales) {
+        if (wilayahChartInstance.options.plugins && wilayahChartInstance.options.plugins.legend && wilayahChartInstance.options.plugins.legend.labels) {
+          wilayahChartInstance.options.plugins.legend.labels.color = tickColor;
+        }
+        wilayahChartInstance.options.scales.x.ticks.color = tickColor;
+        wilayahChartInstance.options.scales.y.ticks.color = tickColor;
+        wilayahChartInstance.options.scales.x.grid.color = gridColor;
+        wilayahChartInstance.options.scales.y.grid.color = gridColor;
+        wilayahChartInstance.update();
+      }
+
+      [insidenChartInstance, jangkauanChartInstance].forEach(ch => {
+        if (!ch) return;
+        const o = ch.options;
+        if (o.plugins && o.plugins.legend && o.plugins.legend.labels) o.plugins.legend.labels.color = tickColor;
+        if (o.scales) Object.values(o.scales).forEach(sc => { if (sc.ticks) sc.ticks.color = tickColor; if (sc.grid) sc.grid.color = gridColor; });
+        ch.update();
+      });
+
+      if (trenChartInstance && trenChartInstance.options && trenChartInstance.options.scales) {
+        trenChartInstance.options.scales.x.ticks.color = tickColor;
+        trenChartInstance.options.scales.y.ticks.color = tickColor;
+        trenChartInstance.options.scales.x.grid.color = gridColor;
+        trenChartInstance.options.scales.y.grid.color = gridColor;
+        if (trenChartInstance.options.plugins && trenChartInstance.options.plugins.legend) {
+          trenChartInstance.options.plugins.legend.labels.color = tickColor;
+        }
+        trenChartInstance.update();
+      }
+    }
+
+    function toggleDashboardTheme() {
+      applyDashboardTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+    }
+
+    function getSavedTheme() {
+      try { return localStorage.getItem('sijago_theme') === 'dark' ? 'dark' : 'light'; }
+      catch (e) { return 'light'; }
+    }
+
+    // Sinkron antar tab / antar halaman (Peta Live <-> Dashboard)
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'sijago_theme' && e.newValue) applyDashboardTheme(e.newValue, false);
+    });
+
+    function normalizeDamkarRow(d, i) {
+      if (!d) return null;
+      const name = String(d.nama_pos || d.nama || d.name || d.pos || ('Pos Damkar #' + (i + 1))).trim();
+      const city = String(d.kab_kota || d.kota || d.kabupaten || d.city || d.region || '-').trim();
+      const tipeRaw = String(d.tipe || '').trim().toLowerCase();
+      const isMako = tipeRaw ? tipeRaw === 'mako' : name.toLowerCase().includes('mako');
+      return {
+        ...d,
+        id: d.id !== undefined ? d.id : (i + 1),
+        name,
+        nama_pos: name,
+        city,
+        kota: city,
+        isMako,
+        sumber_data: d.sumber_data
+          ? (/estimasi/i.test(d.sumber_data) ? 'Estimasi Wilayah' : 'Terverifikasi')
+          : (/^estimasi/i.test(String(d.alamat || d.address || '')) ? 'Estimasi Wilayah' : 'Terverifikasi'),
+        overage: isMako ? RADIUS_STANDAR.Mako : RADIUS_STANDAR.Pos
+      };
+    }
+
+    function renderFaskesBreakdown(rs, puskesmas, klinik) {
+      document.getElementById('statRS').textContent = `${rs || 0} RS`;
+      document.getElementById('statPuskesmas').textContent = `${puskesmas || 0} Puskesmas`;
+      document.getElementById('statKlinik').textContent = `${klinik || 0} Klinik`;
+    }
+
+    async function loadDashboardData() {
+      document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString('id-ID') + ' WIB';
+
+      // 1. Fetch Stats API
+      try {
+        const statsRes = await fetch('/api/stats');
+        if (statsRes.ok) {
+          const stats = await statsRes.json();
+          if (stats.totalDamkar) document.getElementById('statDamkar').textContent = stats.totalDamkar;
+          if (stats.totalDamkar) {
+            const sub = document.getElementById('statDamkarSub');
+            if (sub) sub.innerHTML = `<span>✓</span> ${stats.totalMako || 0} Mako • ${stats.totalPos || 0} Pos • ${stats.totalTerverifikasi || 0} Terverifikasi • ${stats.totalEstimasi || 0} Estimasi (${stats.sumberDamkar === 'mysql' ? 'dari MySQL' : 'dari file JSON'})`;
+          }
+          if (Array.isArray(stats.perKabKota) && stats.perKabKota.length) {
+            statsPerKab = stats.perKabKota;
+            const wl = document.getElementById('statWilayahLabel');
+            if (wl) wl.textContent = `${stats.perKabKota.length} Wilayah`;
+          }
+          if (stats.insiden && stats.insiden.total) renderIncidentKpi(stats.insiden);
+          if (stats.totalFaskes) document.getElementById('statFaskes').textContent = stats.totalFaskes;
+          if (stats.totalFaskes) { const lf = document.getElementById('logFaskesText'); if (lf) lf.textContent = `Sinkronisasi ${stats.totalFaskes} Faskes Rujukan Jawa Barat`; }
+          if (stats.totalFaskes) renderFaskesBreakdown(stats.totalRS, stats.totalPuskesmas, stats.totalKlinik);
+        }
+      } catch (err) {
+        console.warn('Gagal memuat /api/stats, menggunakan fallback dataset:', err);
+      }
+
+      // 1b. Kejadian kebakaran 2025–2026 (jarak & status jangkauan dihitung server)
+      await loadIncidentsDashboard();
+
+      // 2. Fetch Damkar Data (MySQL first, then fallback)
+      try {
+        let rawData = [];
+        let damkarRes = await fetch('/api/damkar');
+        if (damkarRes.ok) rawData = await damkarRes.json();
+        
+        if (!rawData || rawData.length === 0) {
+          damkarRes = await fetch('/api/damkar-json');
+          if (damkarRes.ok) rawData = await damkarRes.json();
+        }
+
+        if (!rawData || rawData.length === 0) {
+          damkarRes = await fetch('damkar_jabar.json');
+          if (damkarRes.ok) rawData = await damkarRes.json();
+        }
+
+        rawDamkarData = (rawData || []).map((d, i) => normalizeDamkarRow(d, i)).filter(Boolean);
+        
+        if (rawDamkarData.length > 0) {
+          document.getElementById('statDamkar').textContent = rawDamkarData.length;
+          renderPosTable(rawDamkarData.slice(0, 15));
+          renderWilayahChart(rawDamkarData);
+        }
+      } catch (err) {
+        console.error('Gagal mengambil data damkar:', err);
+      }
+
+      // 3. Fetch Faskes Data
+      try {
+        let faskesRes = await fetch('/api/faskes');
+        let fData = null;
+        if (faskesRes.ok) fData = await faskesRes.json();
+        
+        if (!fData) {
+          faskesRes = await fetch('src/data/faskes_jabar.json');
+          if (faskesRes.ok) fData = await faskesRes.json();
+        }
+
+        rawFaskesData = (fData && fData.features) ? fData.features : (Array.isArray(fData) ? fData : []);
+        if (rawFaskesData.length > 0) {
+          document.getElementById('statFaskes').textContent = rawFaskesData.length;
+          const isKat = (f, kategori, type) => f.kategori === kategori || f.type === type;
+          renderFaskesBreakdown(
+            rawFaskesData.filter(f => isKat(f, 'Rumah Sakit', 'hospital')).length,
+            rawFaskesData.filter(f => isKat(f, 'Puskesmas', 'puskesmas')).length,
+            rawFaskesData.filter(f => isKat(f, 'Klinik', 'clinic')).length
+          );
+        }
+      } catch (err) {
+        console.warn('Gagal mengambil data faskes:', err);
+      }
+    }
+
+    function renderIncidentKpi(i) {
+      document.getElementById('incTotal').textContent = i.total;
+      document.getElementById('incSub').textContent = Object.entries(i.per_tahun || {}).sort().map(([y, n]) => `${y}: ${n} kasus`).join(' • ') + (i.per_wilayah ? ` • ${i.per_wilayah.length} Kab/Kota` : '');
+      document.getElementById('incAvg').textContent = i.rata_rata_jarak_km;
+      document.getElementById('incDalamPct').textContent = i.persen_dalam + '%';
+      document.getElementById('incDalamN').textContent = `${i.dalam_jangkauan} kasus`;
+      document.getElementById('incLuarPct').textContent = i.persen_luar + '%';
+      document.getElementById('incLuarN').textContent = `${i.luar_jangkauan} kasus`;
+    }
+
+    async function loadIncidentsDashboard() {
+      try {
+        const res = await fetch('/api/incidents');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        rawIncidents = (json.incidents || []).map(x => ({ ...x, lat: parseFloat(x.lat), lng: parseFloat(x.lng) }));
+      } catch (err) {
+        try {
+          const res = await fetch('src/data/riwayat_kebakaran_jabar.json');
+          const json = res.ok ? await res.json() : { incidents: [] };
+          rawIncidents = (json.incidents || []).map(x => ({ ...x, lat: parseFloat(x.lat), lng: parseFloat(x.lng) }));
+        } catch (e2) { rawIncidents = []; }
+      }
+
+      // KPI lokal sebagai cadangan jika /api/stats tidak tersedia (status jangkauan berasal dari server)
+      const withCov = rawIncidents.filter(x => x.jangkauan);
+      if (withCov.length) {
+        const dalam = withCov.filter(x => x.jangkauan.status === 'DALAM_JANGKAUAN').length;
+        renderIncidentKpi({
+          total: withCov.length,
+          dalam_jangkauan: dalam, luar_jangkauan: withCov.length - dalam,
+          persen_dalam: Math.round((dalam / withCov.length) * 1000) / 10,
+          persen_luar: Math.round(((withCov.length - dalam) / withCov.length) * 1000) / 10,
+          rata_rata_jarak_km: Math.round(withCov.reduce((a, x) => a + x.jangkauan.jarak_km, 0) / withCov.length * 10) / 10,
+          per_tahun: withCov.reduce((a, x) => { const y = String(x.tanggal_kejadian).slice(0, 4); a[y] = (a[y] || 0) + 1; return a; }, {}),
+          per_wilayah: Object.keys(withCov.reduce((a, x) => { a[x.kab_kota] = 1; return a; }, {}))
+        });
+      } else if (!rawIncidents.length) {
+        document.getElementById('incTotal').textContent = '0';
+        document.getElementById('incSub').textContent = 'Dataset kejadian belum tersedia';
+      }
+      renderIncidentCharts();
+      renderIncFilterBar();
+      renderIncidentTable();
+    }
+
+    // ── filter interaktif (klik batang grafik → saring tabel) ──
+    function filteredIncidents() {
+      return rawIncidents.filter(x => {
+        if (incFilter.status && (isDalam(x) ? 'DALAM_JANGKAUAN' : 'DI_LUAR_JANGKAUAN') !== incFilter.status) return false;
+        if (incFilter.kategori && kategoriOf(x) !== incFilter.kategori) return false;
+        if (incFilter.kab && x.kab_kota !== incFilter.kab) return false;
+        if (incFilter.bulan && String(x.tanggal_kejadian).slice(0, 7) !== incFilter.bulan) return false;
+        return true;
+      });
+    }
+
+    function renderIncFilterBar() {
+      const chips = [];
+      if (incFilter.status) chips.push(incFilter.status === 'DALAM_JANGKAUAN' ? '✅ Dalam jangkauan' : '⚠️ Di luar jangkauan');
+      if (incFilter.kategori) chips.push('Jarak: ' + incFilter.kategori);
+      if (incFilter.kab) chips.push(incFilter.kab);
+      if (incFilter.bulan) chips.push(bulanLabel(incFilter.bulan));
+      document.getElementById('incFilterChips').innerHTML = chips.map(c => `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#06b6d4]/15 text-[#06b6d4] border border-[#06b6d4]/30">${esc(c)}</span>`).join('');
+      document.getElementById('incResetBtn').classList.toggle('hidden', chips.length === 0);
+      document.getElementById('incFilterInfo').textContent = chips.length ? `Menampilkan ${filteredIncidents().length} dari ${rawIncidents.length} kasus` : '';
+    }
+
+    function setIncFilter(patch) {
+      // klik pada batang yang sama membatalkan filter tersebut
+      const same = Object.keys(patch).every(k => incFilter[k] === patch[k]);
+      incFilter = same ? { status: null, kategori: null, kab: null, bulan: null } : { status: null, kategori: null, kab: null, bulan: null, ...patch };
+      incShowAll = true;
+      document.getElementById('incToggleBtn').textContent = 'Tampilkan 10 terbaru';
+      renderIncFilterBar();
+      renderIncidentTable();
+    }
+
+    function resetIncFilter() {
+      incFilter = { status: null, kategori: null, kab: null, bulan: null };
+      incShowAll = false;
+      document.getElementById('incToggleBtn').textContent = 'Tampilkan semua';
+      renderIncFilterBar();
+      renderIncidentTable();
+    }
+
+    function setIncChartMode(m) {
+      incChartMode = m;
+      const on = 'px-2.5 py-1 rounded text-[11px] font-bold border border-[#06b6d4]/40 bg-[#06b6d4]/15 text-[#06b6d4]';
+      const off = 'px-2.5 py-1 rounded text-[11px] font-bold border border-[rgba(99,130,170,0.2)] bg-white/5 text-[#94a3b8]';
+      document.getElementById('modeWilayahBtn').className = m === 'wilayah' ? on : off;
+      document.getElementById('modeBulanBtn').className = m === 'bulan' ? on : off;
+      document.getElementById('chart2Title').textContent = m === 'wilayah' ? 'Kasus per Kabupaten/Kota' : 'Tren Kasus per Bulan (2025–2026)';
+      document.getElementById('chart2Sub').textContent = m === 'wilayah' ? 'Dibagi menurut status jangkauan (10 wilayah teratas)' : 'Dibagi menurut status jangkauan radius';
+      renderIncidentCharts();
+    }
+
+    function chartColors() {
+      const isLight = document.body.classList.contains('light');
+      return { tick: isLight ? '#475569' : '#94a3b8', grid: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(99, 130, 170, 0.1)' };
+    }
+
+    function renderIncidentCharts() {
+      const withCov = rawIncidents.filter(x => x.jangkauan);
+      const { tick: tickColor, grid: gridColor } = chartColors();
+      if (!window.Chart) return;
+
+      // ── Grafik 1: Dalam vs Di Luar Jangkauan, dirinci Dekat / Sedang / Jauh (stacked) ──
+      const cnt = { dalam: { Dekat: 0, Sedang: 0, Jauh: 0 }, luar: { Dekat: 0, Sedang: 0, Jauh: 0 } };
+      withCov.forEach(x => { cnt[isDalam(x) ? 'dalam' : 'luar'][kategoriOf(x)]++; });
+      const c2 = document.getElementById('chartJangkauan');
+      if (c2) {
+        if (jangkauanChartInstance) jangkauanChartInstance.destroy();
+        jangkauanChartInstance = new Chart(c2.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['Dalam Jangkauan', 'Di Luar Jangkauan'],
+            datasets: ['Dekat', 'Sedang', 'Jauh'].map(k => ({
+              label: k, data: [cnt.dalam[k], cnt.luar[k]], backgroundColor: RANGE_COLOR[k] + 'cc', borderColor: RANGE_COLOR[k], borderWidth: 1, borderRadius: 4, stack: 'j'
+            }))
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            onClick: (evt, els, chart) => {
+              if (!els.length) return;
+              const { index, datasetIndex } = els[0];
+              setIncFilter({ status: index === 0 ? 'DALAM_JANGKAUAN' : 'DI_LUAR_JANGKAUAN', kategori: chart.data.datasets[datasetIndex].label });
+            },
+            onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+            plugins: {
+              legend: { position: 'bottom', labels: { color: tickColor, font: { size: 10 } } },
+              tooltip: { callbacks: { footer: (items) => `Total: ${items.reduce((a, i) => a + i.parsed.y, 0)} kasus` } }
+            },
+            scales: {
+              x: { stacked: true, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+              y: { stacked: true, beginAtZero: true, ticks: { color: tickColor, stepSize: 5 }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+      const totD = cnt.dalam.Dekat + cnt.dalam.Sedang + cnt.dalam.Jauh, totL = cnt.luar.Dekat + cnt.luar.Sedang + cnt.luar.Jauh;
+      const rc = document.getElementById('rangeCounts');
+      if (rc) rc.innerHTML = withCov.length
+        ? `<b class="text-white">${totD}</b> dalam jangkauan (Dekat ${cnt.dalam.Dekat} • Sedang ${cnt.dalam.Sedang}) &nbsp;|&nbsp; <b class="text-white">${totL}</b> di luar jangkauan (Jauh ${cnt.luar.Jauh})`
+        : 'Belum ada data jangkauan.';
+
+      // ── Grafik 2: per Kab/Kota atau per bulan, dibagi menurut status jangkauan (stacked) ──
+      const c1 = document.getElementById('chartInsidenWilayah');
+      if (c1) {
+        if (insidenChartInstance) insidenChartInstance.destroy();
+        const groups = {};
+        const keyOf = (x) => incChartMode === 'wilayah' ? x.kab_kota : String(x.tanggal_kejadian).slice(0, 7);
+        withCov.forEach(x => { const k = keyOf(x); const e = groups[k] || (groups[k] = { dalam: 0, luar: 0 }); if (isDalam(x)) e.dalam++; else e.luar++; });
+        let keys = Object.keys(groups);
+        if (incChartMode === 'wilayah') keys = keys.sort((a, b) => (groups[b].dalam + groups[b].luar) - (groups[a].dalam + groups[a].luar) || a.localeCompare(b)).slice(0, 10);
+        else keys.sort();
+        const horizontal = incChartMode === 'wilayah';
+        insidenChartInstance = new Chart(c1.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: keys.map(k => horizontal ? k : bulanLabel(k)),
+            datasets: [
+              { label: 'Dalam Jangkauan', data: keys.map(k => groups[k].dalam), backgroundColor: 'rgba(16, 185, 129, 0.75)', borderColor: '#10b981', borderWidth: 1, borderRadius: 3, stack: 's' },
+              { label: 'Di Luar Jangkauan', data: keys.map(k => groups[k].luar), backgroundColor: 'rgba(239, 68, 68, 0.75)', borderColor: '#ef4444', borderWidth: 1, borderRadius: 3, stack: 's' }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, indexAxis: horizontal ? 'y' : 'x',
+            onClick: (evt, els) => {
+              if (!els.length) return;
+              const k = keys[els[0].index];
+              const status = els[0].datasetIndex === 0 ? 'DALAM_JANGKAUAN' : 'DI_LUAR_JANGKAUAN';
+              setIncFilter(horizontal ? { kab: k, status } : { bulan: k, status });
+            },
+            onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+            plugins: {
+              legend: { position: 'bottom', labels: { color: tickColor, font: { size: 10 } } },
+              tooltip: { callbacks: { footer: (items) => `Total: ${items.reduce((a, i) => a + (horizontal ? i.parsed.x : i.parsed.y), 0)} kasus` } }
+            },
+            scales: {
+              x: { stacked: true, beginAtZero: true, ticks: { color: tickColor, font: { size: 10 }, stepSize: horizontal ? 1 : undefined }, grid: { color: gridColor } },
+              y: { stacked: true, beginAtZero: true, ticks: { color: tickColor, font: { size: 10 }, stepSize: horizontal ? undefined : 1 }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+    }
+
+    function toggleIncidentRows() {
+      incShowAll = !incShowAll;
+      document.getElementById('incToggleBtn').textContent = incShowAll ? 'Tampilkan 10 terbaru' : 'Tampilkan semua';
+      renderIncidentTable();
+    }
+
+    function renderIncidentTable() {
+      const tbody = document.getElementById('tableInsidenBody');
+      if (!rawIncidents.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-xs text-[#94a3b8]">Belum ada data kejadian.</td></tr>';
+        return;
+      }
+      const list = filteredIncidents();
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-xs text-[#94a3b8]">Tidak ada kasus yang cocok dengan filter.</td></tr>';
+        return;
+      }
+      const cls = { Dekat: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30', Sedang: 'bg-amber-500/20 text-amber-300 border border-amber-500/30', Jauh: 'bg-red-500/20 text-red-300 border border-red-500/30' };
+      tbody.innerHTML = (incShowAll ? list : list.slice(0, 10)).map(x => {
+        const j = x.jangkauan;
+        const dalam = isDalam(x);
+        const kat = kategoriOf(x);
+        const safeUrl = /^https?:\/\//i.test(x.url_referensi || '') ? x.url_referensi : '';
+        return `<tr class="hover:bg-white/[0.02] transition">
+          <td class="table-body-cell font-mono text-[#94a3b8] whitespace-nowrap">${esc(fmtTanggal(x.tanggal_kejadian))}</td>
+          <td class="table-body-cell">
+            <div class="font-semibold text-white">${esc(x.judul_berita)}</div>
+            <div class="text-[11px] text-[#94a3b8] mt-0.5">${esc([x.lokasi_detail, x.kecamatan ? 'Kec. ' + x.kecamatan : ''].filter(Boolean).join(' • '))}</div>
+          </td>
+          <td class="table-body-cell text-[#94a3b8] whitespace-nowrap">${esc(x.kab_kota)}</td>
+          <td class="table-body-cell text-center font-mono text-[#06b6d4] whitespace-nowrap">${j ? j.jarak_km + ' km' : '-'}</td>
+          <td class="table-body-cell text-center">${kat ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded ${cls[kat]}">${kat}</span>` : '-'}</td>
+          <td class="table-body-cell text-center">${j ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded ${dalam ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}" title="${esc(j.keterangan)}">${dalam ? '✅ DALAM' : '⚠️ LUAR'}</span>` : '-'}</td>
+          <td class="table-body-cell">${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${esc(x.sumber_media || 'Sumber')} ↗</a>` : esc(x.sumber_media || '-')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderPosTable(data) {
+      const tbody = document.getElementById('tablePosBody');
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-xs text-[#94a3b8]">Tidak ada data ditemukan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(d => {
+        const isMako = d.isMako;
+        const radius = isMako ? RADIUS_STANDAR.Mako : RADIUS_STANDAR.Pos;
+        const lat = parseFloat(d.latitude), lng = parseFloat(d.longitude);
+        const kasus = rawIncidents.filter(x => !isNaN(lat) && hav(lat, lng, x.lat, x.lng) <= radius).length;
+        const armada = (d.id % 2 === 0) ? '4 Unit' : '2 Unit';
+        return `
+          <tr class="hover:bg-white/[0.02] transition">
+            <td class="table-body-cell font-semibold text-white">
+              <div class="flex items-center gap-2">
+                <span>${isMako ? '🏢' : '🚒'}</span>
+                <span>${esc(d.name)}</span>
+              </div>
+            </td>
+            <td class="table-body-cell text-[#94a3b8]">${d.city || '-'}</td>
+            <td class="table-body-cell text-center">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isMako ? 'bg-red-500/20 text-red-300 border border-red-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
+                ${isMako ? 'MAKO' : 'POS'}
+              </span>
+            </td>
+            <td class="table-body-cell text-center">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap ${d.sumber_data === 'Estimasi Wilayah' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">
+                ${d.sumber_data === 'Estimasi Wilayah' ? '≈ Estimasi Wilayah' : '✔ Terverifikasi'}
+              </span>
+            </td>
+            <td class="table-body-cell text-center font-mono text-[#06b6d4]">≤ ${radius} km</td>
+            <td class="table-body-cell text-center font-mono ${kasus ? 'text-[#f59e0b]' : 'text-[#94a3b8]'}">${kasus}</td>
+            <td class="table-body-cell text-center font-mono text-[#f59e0b]">${armada}</td>
+            <td class="table-body-cell text-center">
+              <span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Siaga
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterTable() {
+      const q = document.getElementById('tableSearch').value.toLowerCase();
+      const filtered = rawDamkarData.filter(d => 
+        (d.name || '').toLowerCase().includes(q) || (d.city || '').toLowerCase().includes(q)
+      );
+      renderPosTable(filtered.slice(0, 15));
+    }
+
+    // Chart.js: Distribusi Wilayah
+    function renderWilayahChart(data) {
+      // Sumber utama: statistik server (dari baris aktual MySQL). Cadangan: hitung dari data yang dimuat.
+      let rows = statsPerKab;
+      if (!rows || !rows.length) {
+        const agg = {};
+        data.forEach(d => {
+          const k = d.city || 'Lainnya';
+          const e = agg[k] || (agg[k] = { kab_kota: k, total: 0, terverifikasi: 0, estimasi: 0 });
+          e.total++;
+          if (d.sumber_data === 'Estimasi Wilayah') e.estimasi++; else e.terverifikasi++;
+        });
+        rows = Object.values(agg);
+      }
+      const top = rows.slice().sort((a, b) => b.total - a.total || a.kab_kota.localeCompare(b.kab_kota)).slice(0, 10);
+
+      const ctx = document.getElementById('chartWilayah').getContext('2d');
+      if (wilayahChartInstance) wilayahChartInstance.destroy();
+
+      const isLight = document.body.classList.contains('light');
+      const tickColor = isLight ? '#475569' : '#94a3b8';
+      const gridColor = isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(99, 130, 170, 0.1)';
+
+      wilayahChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top.map(r => r.kab_kota),
+          datasets: [
+            { label: 'Terverifikasi', data: top.map(r => r.terverifikasi), backgroundColor: 'rgba(16, 185, 129, 0.75)', borderColor: '#10b981', borderWidth: 1, borderRadius: 4, stack: 's' },
+            { label: 'Estimasi Wilayah', data: top.map(r => r.estimasi), backgroundColor: 'rgba(245, 158, 11, 0.7)', borderColor: '#f59e0b', borderWidth: 1, borderRadius: 4, stack: 's' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: tickColor, font: { size: 10 } } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: tickColor, font: { size: 10 }, stepSize: 1 }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    // Chart.js: Tren Mingguan (Spline with glow like reference image)
+    function renderTrenChart() {
+      const ctx = document.getElementById('chartTren').getContext('2d');
+      if (trenChartInstance) trenChartInstance.destroy();
+
+      const isLight = document.body.classList.contains('light');
+      const tickColor = isLight ? '#475569' : '#94a3b8';
+      const gridColor = isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(99, 130, 170, 0.1)';
+
+      trenChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+          datasets: [
+            {
+              label: 'Insiden Masuk',
+              data: [3, 5, 2, 8, 4, 7, 5],
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.15)',
+              tension: 0.4,
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointBackgroundColor: '#ef4444',
+              fill: false
+            },
+            {
+              label: 'Unit Deployed',
+              data: [4, 6, 3, 10, 6, 9, 6],
+              borderColor: '#06b6d4',
+              backgroundColor: 'rgba(6, 182, 212, 0.15)',
+              tension: 0.4,
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointBackgroundColor: '#06b6d4',
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: tickColor, font: { size: 10 }, boxWidth: 12 }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, font: { size: 10 } },
+              grid: { color: gridColor }
+            },
+            y: {
+              ticks: { color: tickColor, font: { size: 10 } },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      applyDashboardTheme(getSavedTheme());
+      loadDashboardData();
+      renderTrenChart();
+    });
+  </script>
+
+<script>
+// Jembatan navigasi: bila dashboard dibuka di dalam index.html (iframe), tautan "Peta Live"
+// dan "Buka Peta / Kirim Dispatch" mengganti tampilan induk (body.view-map), bukan memuat ulang halaman.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href="index.html"]');
+  if (a && window.parent !== window) {
+    e.preventDefault();
+    window.parent.postMessage({ sijago: 'view', view: 'map' }, location.origin);
+  }
+});
+</script>
+
+<!-- Lenis · GSAP + ScrollTrigger · Motion -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script>
+// Cadangan CDN: bila pustaka belum termuat dari jsDelivr, coba unpkg (berurutan).
+(function(){var f=[['gsap','https://unpkg.com/gsap@3.12.5/dist/gsap.min.js'],['ScrollTrigger','https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js'],['Lenis','https://unpkg.com/lenis@1.1.20/dist/lenis.min.js'],['Motion','https://unpkg.com/motion@11.11.13/dist/motion.js']];
+f.forEach(function(x){if(!window[x[0]])document.write('<scr'+'ipt src="'+x[1]+'"></scr'+'ipt>');});})();
+</script>
+
+<script>
+// Animasi scroll Dashboard (tidak mengubah layout): Lenis + GSAP/ScrollTrigger + Motion
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var G = window.gsap, ST = window.ScrollTrigger, LN = window.Lenis, MO = window.Motion;
+  try { if (G && ST) G.registerPlugin(ST); } catch (e) {}
+
+  var lenis = null;
+  if (LN && !reduce) {
+    try {
+      lenis = new LN({ smoothWheel: true });
+      window.__lenis = lenis;
+      if (G && ST) {
+        lenis.on('scroll', ST.update);
+        G.ticker.add(function (t) { lenis.raf(t * 1000); });
+        G.ticker.lagSmoothing(0);
+      } else {
+        var loop = function (t) { lenis.raf(t); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      }
+    } catch (e) { lenis = null; }
+  }
+  // Hanya area yang benar-benar scroll vertikal yang dikecualikan; tabel horizontal tetap ikut smooth scroll halaman.
+  document.querySelectorAll('.overflow-y-auto,.overflow-auto').forEach(function (el) { el.setAttribute('data-lenis-prevent', ''); });
+
+  function split(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [];
+    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(function (p) {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
+        var m = document.createElement('span'); m.className = 'sw-mask';
+        var w = document.createElement('span'); w.className = 'sw-word'; w.textContent = p;
+        m.appendChild(w); frag.appendChild(m);
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+    return el.querySelectorAll('.sw-word');
+  }
+  if (G && !reduce) {
+    var st = document.createElement('style');
+    st.textContent = '.sw-mask{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.sw-word{display:inline-block;will-change:transform}';
+    document.head.appendChild(st);
+    var hs = [];
+    document.querySelectorAll('main h2, main h3, main h4').forEach(function (h) {
+      if (h.id) return;                       // judul yang teksnya diubah oleh skrip dashboard dibiarkan
+      var words = split(h); if (!words.length) return;
+      G.set(words, { yPercent: 110, opacity: 0 });
+      var cfg = { yPercent: 0, opacity: 1, duration: 0.75, ease: 'power3.out', stagger: 0.06 };
+      if (ST) cfg.scrollTrigger = { trigger: h, start: 'top 92%', once: true };
+      cfg.onComplete = function () { h.dataset.rv = '1'; };
+      G.to(words, cfg);
+      hs.push({ h: h, w: words });
+    });
+  }
+
+  if (MO && MO.animate && !reduce && 'IntersectionObserver' in window) {
+    var cards = [].slice.call(document.querySelectorAll('.kpi-stat-card, .dash-box'));
+    cards.forEach(function (c) { c.style.opacity = '0'; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; io.unobserve(el); el.dataset.io = '1';
+        var delay = (cards.indexOf(el) % 4) * 0.07;
+        try { MO.animate(el, { opacity: [0, 1], y: [28, 0] }, { duration: 0.6, delay: delay, ease: [0.16, 1, 0.3, 1] }); } catch (e) {}
+        setTimeout(function () { el.style.opacity = ''; el.style.transform = ''; }, (0.6 + delay) * 1000 + 100);
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -4% 0px' });
+    cards.forEach(function (c) { io.observe(c); });
+
+    if (window.matchMedia && matchMedia('(hover:hover)').matches) {
+      var HS = '.kpi-stat-card, header button, header a:not(.lg-item), main button, #incToggleBtn';
+      document.addEventListener('pointerover', function (e) {
+        var el = e.target.closest && e.target.closest(HS);
+        if (!el || el.contains(e.relatedTarget)) return;
+        MO.animate(el, el.matches('.kpi-stat-card') ? { y: -3, scale: 1.012 } : { scale: 1.04 }, { duration: 0.18 });
+      });
+      document.addEventListener('pointerout', function (e) {
+        var el = e.target.closest && e.target.closest(HS);
+        if (!el || el.contains(e.relatedTarget)) return;
+        MO.animate(el, { y: 0, scale: 1 }, { duration: 0.2 });
+        setTimeout(function () { if (!el.matches(':hover')) el.style.transform = ''; }, 260);
+      });
+    }
+  }
+
+  // Tinjau ulang Lenis/ScrollTrigger setelah konten berubah (mis. riwayat SOS baru)
+  var rfT = null;
+  window.__dashRefresh = function () {
+    clearTimeout(rfT);
+    rfT = setTimeout(function () { if (ST) ST.refresh(); if (lenis && lenis.resize) lenis.resize(); }, 120);
+  };
+  // Pengaman: elemen yang terlanjur disembunyikan animasi tidak boleh tetap opacity 0
+  setTimeout(function () {
+    var run = function () {
+      if (typeof hs !== 'undefined' && hs && G) hs.forEach(function (o) {
+        if (o.h.dataset.rv === '1') return;
+        var r = o.h.getBoundingClientRect();
+        if (r.top < window.innerHeight - 40 && r.bottom > 0) { G.to(o.w, { yPercent: 0, opacity: 1, duration: 0.5, overwrite: true }); o.h.dataset.rv = '1'; }
+      });
+      if (typeof cards !== 'undefined' && cards) cards.forEach(function (c) {
+        if (c.dataset.io === '1' || c.style.opacity !== '0') return;
+        var r = c.getBoundingClientRect();
+        if (r.top < window.innerHeight - 40 && r.bottom > 0) {
+          c.dataset.io = '1';
+          if (MO && MO.animate) { try { MO.animate(c, { opacity: [0, 1], y: [20, 0] }, { duration: 0.5 }); } catch (e) {} }
+          setTimeout(function () { c.style.opacity = ''; c.style.transform = ''; }, 650);
+        }
+      });
+    };
+    run();
+    var t; window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(run, 500); }, { passive: true });
+    setInterval(run, 4000);
+  }, 3000);
+
+  // Dipanggil induk (index.html) saat tab Dashboard dibuka kembali
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.sijago !== 'refresh') return;
+    if (ST) ST.refresh();
+    if (lenis && lenis.resize) lenis.resize();
+  });
+})();
+</script>
+
+<script>
+// Riwayat Laporan SOS real-time (localStorage + storage event + postMessage + CustomEvent) & sinkron ke Log Aktivitas
+(function () {
+  var KEY = 'sijago_sos_log';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var cut = function (s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  var mem = [], showAll = false, lastTop = null, firstRender = true, lastRaw = null;
+  var TINGKAT = {
+    Ringan: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+    Sedang: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+    Berat: 'bg-orange-500/20 text-orange-300 border border-orange-500/30',
+    Kritis: 'bg-red-500/20 text-red-300 border border-red-500/30'
+  };
+
+  function read() {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(a)) a = []; } catch (e) { a = []; }
+    mem.forEach(function (m) { if (!a.some(function (x) { return x.id === m.id; })) a.push(m); });
+    a.sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); });
+    return a;
+  }
+
+  function rowHTML(r, isNew) {
+    var d = r.damkar || {}, f = r.faskes || {}, k = r.tkp || {};
+    var modeCls = r.mode === 'Custom' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+    var tk = r.tingkat && TINGKAT[r.tingkat] ? '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded ' + TINGKAT[r.tingkat] + '">' + esc(r.tingkat) + '</span>' : '';
+    var coord = isFinite(k.lat) && isFinite(k.lng) ? Number(k.lat).toFixed(5) + ', ' + Number(k.lng).toFixed(5) : '-';
+    var korban = r.korban != null ? '<div class="text-[11px] text-[#94a3b8]">Terdampak: ' + esc(r.korban) + ' orang</div>' : '';
+    return '<tr class="hover:bg-white/[0.02] transition' + (isNew ? ' sos-row-new' : '') + '" data-sos="' + esc(r.id) + '">' +
+      '<td class="table-body-cell whitespace-nowrap"><div class="font-mono text-[#94a3b8]">' + esc(r.waktu_wib) + '</div><div class="font-mono text-[11px] text-[#06b6d4] font-bold">' + esc(r.id) + '</div></td>' +
+      '<td class="table-body-cell"><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded ' + modeCls + '">' + esc(r.mode) + '</span> ' + tk +
+        '<div class="font-semibold text-white mt-1">' + esc(r.kategori) + '</div>' + korban + '</td>' +
+      '<td class="table-body-cell"><div class="font-mono text-[11px] text-white">' + esc(coord) + '</div><div class="text-[11px] text-[#94a3b8]" title="' + esc(k.alamat || k.sumber || '') + '">' + esc(cut(k.alamat || k.sumber || '', 60)) + '</div></td>' +
+      '<td class="table-body-cell"><div class="font-semibold text-white">' + esc(d.nama || '-') + '</div><div class="text-[11px] text-[#94a3b8]">' + esc(d.tipe || '') + ' • ' + esc(d.km) + ' km • ETA ' + esc(d.eta) + '</div><a href="tel:113" class="text-[11px] font-bold">📞 113</a></td>' +
+      '<td class="table-body-cell"><div class="font-semibold text-white">' + esc(f.nama || '-') + '</div><div class="text-[11px] text-[#94a3b8]">' + esc(f.jenis || '') + ' • ' + esc(f.km) + ' km • ETA ' + esc(f.eta) + '</div><a href="tel:119" class="text-[11px] font-bold">🚑 119</a></td>' +
+      '<td class="table-body-cell"><div class="font-semibold text-white">' + esc(r.pelapor || 'Anonim') + '</div>' + (r.hp ? '<div class="font-mono text-[11px] text-[#94a3b8]">' + esc(r.hp) + '</div>' : '') +
+        (r.catatan ? '<div class="text-[11px] text-[#94a3b8]" title="' + esc(r.catatan) + '">' + esc(cut(r.catatan, 80)) + '</div>' : '') + '</td>' +
+      '<td class="table-body-cell text-center"><span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Terkirim • Aktif</span></td>' +
+      '<td class="table-body-cell text-center"><div class="flex flex-col gap-1.5 items-center">' +
+        '<button type="button" class="sos-act" data-act="map" data-id="' + esc(r.id) + '">📍 Peta Live</button>' +
+        '<button type="button" class="sos-act fk" data-act="faskes" data-id="' + esc(r.id) + '">🚑 Rute Faskes</button></div></td></tr>';
+  }
+
+  function renderLog(list) {
+    var anchor = $('logFaskesText');
+    var box = anchor && anchor.closest ? anchor.closest('.space-y-3') : null;
+    if (!box) return;
+    box.querySelectorAll('.sos-log-item').forEach(function (n) { n.remove(); });
+    list.slice(0, 3).reverse().forEach(function (r) {
+      var d = r.damkar || {}, f = r.faskes || {};
+      var el = document.createElement('div');
+      el.className = 'sos-log-item p-2.5 rounded bg-white/5 border-l-2 border-red-500';
+      el.innerHTML = '<div class="flex items-center justify-between text-[#94a3b8] text-[10px]"><span>🆘 Laporan SOS (' + esc(r.mode) + ')</span><span class="font-mono">' + esc(String(r.waktu_wib || '').slice(11, 16)) + ' WIB</span></div>' +
+        '<p class="font-semibold text-white mt-1">' + esc(r.kategori) + (r.tingkat && r.tingkat !== 'Belum dinilai' ? ' • ' + esc(r.tingkat) : '') + '</p>' +
+        '<p class="text-[11px] text-[#94a3b8]">' + esc(r.id) + ' → ' + esc(cut(d.nama, 28)) + ' &amp; ' + esc(cut(f.nama, 28)) + '</p>';
+      box.insertBefore(el, box.firstChild);
+    });
+  }
+
+  function render() {
+    var body = $('sosHistBody'); if (!body) return;
+    lastRaw = localStorage.getItem(KEY);
+    var list = read();
+    var top = list[0] ? list[0].id : null;
+    var isNew = !firstRender && top && top !== lastTop;
+    $('sosHistCount').textContent = list.length + ' laporan';
+    var shown = showAll ? list : list.slice(0, 8);
+    body.innerHTML = list.length
+      ? shown.map(function (r, i) { return rowHTML(r, isNew && i === 0); }).join('')
+      : '<tr><td colspan="8" class="text-center py-6 text-xs text-[#94a3b8]">Belum ada laporan SOS. Kirim dari tombol SOS di Peta Live.</td></tr>';
+    var tg = $('sosHistToggle');
+    tg.classList.toggle('hidden', list.length <= 8);
+    tg.textContent = showAll ? 'Tampilkan 8 terbaru' : 'Tampilkan semua (' + list.length + ')';
+    renderLog(list);
+    lastTop = top; firstRender = false;
+    if (window.__dashRefresh) window.__dashRefresh();
+  }
+
+  function goMap(id, faskes) {
+    if (window.parent !== window) window.parent.postMessage({ sijago: 'sos-show', id: id, route: faskes ? 'faskes' : '' }, location.origin);
+    else location.href = 'index.html#sos=' + encodeURIComponent(id) + (faskes ? '&r=faskes' : '');
+  }
+
+  $('sosHistBody').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-act]');
+    if (b) goMap(b.getAttribute('data-id'), b.getAttribute('data-act') === 'faskes');
+  });
+  $('sosHistToggle').addEventListener('click', function () { showAll = !showAll; render(); });
+  $('sosHistClear').addEventListener('click', function () {
+    if (!confirm('Hapus seluruh riwayat laporan SOS pada peramban ini?')) return;
+    mem = [];
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    render();
+  });
+
+  // Sinkronisasi real-time
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) render(); });
+  window.addEventListener('sijago:sos', function (e) { if (e.detail && e.detail.id && !mem.some(function (m) { return m.id === e.detail.id; })) mem.push(e.detail); render(); });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.sijago !== 'sos-sync') return;
+    var r = e.data.report;
+    if (r && r.id && !mem.some(function (m) { return m.id === r.id; })) mem.push(r);
+    render();
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+  setInterval(function () { if (localStorage.getItem(KEY) !== lastRaw) render(); }, 2500);   // jaring pengaman
+
+  // Tanpa Lenis (CDN gagal): tetap beri scroll halus bawaan browser
+  if (!window.__lenis && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.style.scrollBehavior = 'smooth';
+  }
+  render();
+})();
+</script>
+
+<script>
+(function(){var b=document.body,h=document.documentElement;function s(){h.setAttribute('data-theme',b.classList.contains('light')?'light':'dark');}
+new MutationObserver(s).observe(b,{attributes:true,attributeFilter:['class']});s();})();
+</script>
+
+<script>
+// Navbar tab Dashboard → dock kaca (tab aktif = Dashboard Operasional)
+(function () {
+  var nav = document.querySelector('header nav');
+  if (!nav || nav.hasAttribute('data-lg-dock')) return;
+  var links = Array.prototype.slice.call(nav.querySelectorAll(':scope > a'));
+  var act = 0;
+  links.forEach(function (a, i) { a.classList.add('lg-item'); if (/dashboard\.html/.test(a.getAttribute('href') || '')) act = i; });
+  nav.classList.add('lg-dock'); nav.setAttribute('data-lg-dock', ''); nav.setAttribute('data-active', String(act));
+  nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Navigasi tampilan');
+})();
+</script>
+
+<script>
+// ================================================================
+// SIJAGO JABAR — Liquid Glass Dock: gelembung kaca cair yang bisa digeser (aksen merah Damkar)
+// ================================================================
+(function () {
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const docks = [];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // Filter refraksi halus untuk gelembung (dipakai hanya di Chromium lewat html.lg-refract)
+  (function () {
+    const defs = document.querySelector('svg defs');
+    if (!defs || document.getElementById('lg-droplet')) return;
+    defs.insertAdjacentHTML('beforeend',
+      '<filter id="lg-droplet" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="1" seed="3" result="n"/>' +
+      '<feGaussianBlur in="n" stdDeviation="1.2" result="s"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="s" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>');
+  })();
+
+  function LGDock(root) {
+    const items = Array.from(root.children).filter(el => el.classList.contains('lg-item'));
+    if (items.length < 2) return null;
+
+    const wrap = document.createElement('div'); wrap.className = 'lg-items';
+    items.forEach(it => wrap.appendChild(it));
+    const drop = document.createElement('div'); drop.className = 'lg-drop'; drop.setAttribute('aria-hidden', 'true');
+    const lens = document.createElement('div'); lens.className = 'lg-lens';
+    const clone = document.createElement('div'); clone.className = 'lg-items lg-clone';
+    lens.appendChild(clone); drop.appendChild(lens);
+    root.appendChild(wrap); root.appendChild(drop);
+
+    const S = { cx: 0, vx: 0, tx: 0, p: 0, pv: 0, drag: false, moved: false, downX: 0, raf: 0, last: 0, geo: null, manual: false, returnT: null, ready: false };
+
+    // Salinan item di dalam gelembung = lensa pembesar berwarna merah
+    function buildClone() {
+      clone.innerHTML = '';
+      items.forEach(it => {
+        const c = it.cloneNode(true);
+        ['id', 'onclick', 'href', 'aria-current', 'aria-selected', 'aria-controls', 'data-reclick'].forEach(a => c.removeAttribute(a));
+        c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+        c.classList.remove('active'); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1;
+        clone.appendChild(c);
+      });
+    }
+    function measure() {
+      if (!root.offsetWidth || !wrap.offsetWidth) return false;
+      const ox = wrap.offsetLeft, oy = wrap.offsetTop;
+      S.geo = { ox, oy, h: wrap.offsetHeight, w: wrap.offsetWidth,
+        cs: items.map(it => ox + it.offsetLeft + it.offsetWidth / 2), ws: items.map(it => it.offsetWidth + 10) };
+      lens.style.width = root.clientWidth + 'px'; lens.style.height = root.clientHeight + 'px';
+      clone.style.left = ox + 'px'; clone.style.top = oy + 'px'; clone.style.width = S.geo.w + 'px'; clone.style.height = S.geo.h + 'px';
+      return true;
+    }
+    function wAt(x) {
+      const g = S.geo;
+      if (x <= g.cs[0]) return g.ws[0];
+      for (let i = 1; i < g.cs.length; i++) {
+        if (x <= g.cs[i]) { const t = (x - g.cs[i - 1]) / (g.cs[i] - g.cs[i - 1]); return g.ws[i - 1] + (g.ws[i] - g.ws[i - 1]) * t; }
+      }
+      return g.ws[g.ws.length - 1];
+    }
+    function activeIdx() {
+      const a = items.findIndex(it => it.classList.contains('active'));
+      if (a >= 0) return a;
+      const d = parseInt(root.getAttribute('data-active'), 10);
+      return isFinite(d) ? clamp(d, 0, items.length - 1) : 0;
+    }
+    const centerOf = (i) => S.geo.cs[i];
+    function nearest(x) { let b = 0, bd = 1e9; S.geo.cs.forEach((c, i) => { const d = Math.abs(c - x); if (d < bd) { bd = d; b = i; } }); return b; }
+    const clampX = (x) => clamp(x, S.geo.cs[0] - 6, S.geo.cs[S.geo.cs.length - 1] + 6);
+    const localX = (e) => e.clientX - root.getBoundingClientRect().left - root.clientLeft;
+
+    function render() {
+      const g = S.geo;
+      const stretch = Math.min(0.5, Math.abs(S.vx) / 2000);       // memanjang saat bergerak cepat
+      const w = (wAt(S.cx) + 22 * S.p) * (1 + stretch), h = g.h + 8, top = g.oy - 4, sc = 1 + 0.07 * S.p, left = S.cx - w / 2;
+      drop.style.left = left + 'px'; drop.style.top = top + 'px'; drop.style.width = w + 'px'; drop.style.height = h + 'px';
+      drop.style.transform = 'scale(' + sc + ')';
+      const s = 1.12 + 0.10 * S.p, Cx = S.cx, Cy = top + h / 2;        // pembesaran lensa di sekitar pusat gelembung
+      lens.style.transform = 'translate(' + (Cx * (1 - s) - left) + 'px,' + (Cy * (1 - s) - top) + 'px) scale(' + s + ')';
+      const half = w * sc / 2;                                          // lubang mask: teks asli disembunyikan di bawah gelembung
+      wrap.style.setProperty('--mx0', (S.cx - half - g.ox) + 'px'); wrap.style.setProperty('--mx1', (S.cx + half - g.ox) + 'px');
+    }
+    function tick(t) {
+      const dt = Math.min(0.033, (t - S.last) / 1000 || 0.016); S.last = t;
+      const k = reduce ? 900 : 240, c = reduce ? 60 : 24;              // pegas
+      S.vx += (k * (S.tx - S.cx) - c * S.vx) * dt; S.cx += S.vx * dt;
+      const pT = S.drag ? 1 : 0; S.pv += (320 * (pT - S.p) - 26 * S.pv) * dt; S.p += S.pv * dt;
+      render();
+      if (!S.drag && Math.abs(S.vx) < 0.4 && Math.abs(S.tx - S.cx) < 0.3 && Math.abs(S.p - pT) < 0.01 && Math.abs(S.pv) < 0.05) {
+        S.cx = S.tx; S.vx = 0; S.p = pT; S.pv = 0; render(); S.raf = 0; return;
+      }
+      S.raf = requestAnimationFrame(tick);
+    }
+    function kick() { if (!S.raf) { S.last = performance.now(); S.raf = requestAnimationFrame(tick); } }
+    function backToActive(ms) {
+      clearTimeout(S.returnT);
+      S.returnT = setTimeout(() => { if (S.geo) { S.tx = centerOf(activeIdx()); kick(); } }, ms);
+    }
+    function sync(instant) {
+      if (!measure()) return;
+      S.tx = centerOf(activeIdx());
+      if (instant || !S.ready) { S.ready = true; S.cx = S.tx; S.vx = 0; render(); } else kick();
+    }
+
+    // Lepas: kunci ke item terdekat + aktivasi (klik) item itu
+    function choose(idx, activate) {
+      S.tx = centerOf(idx); kick();
+      if (!activate) { backToActive(300); return; }
+      const act = activeIdx();
+      root.dispatchEvent(new CustomEvent('lg:select', { detail: { index: idx, item: items[idx] } }));
+      if (idx !== act || items[idx].hasAttribute('data-reclick')) {
+        S.manual = true;
+        try { items[idx].click(); } finally { S.manual = false; }
+      }
+      backToActive(idx !== act ? 750 : 0);                              // gelembung kembali ke tab aktif bila tampilan berpindah
+    }
+
+    root.addEventListener('pointerdown', (e) => {
+      if (!S.geo && !measure()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      S.drag = true; S.moved = false; S.downX = e.clientX; clearTimeout(S.returnT);
+      try { root.setPointerCapture(e.pointerId); } catch (_) {}
+      S.tx = clampX(localX(e)); kick();
+    });
+    root.addEventListener('pointermove', (e) => {
+      if (!S.drag) return;
+      if (Math.abs(e.clientX - S.downX) > 4) S.moved = true;
+      S.tx = clampX(localX(e)); kick();
+    });
+    const end = (e) => {
+      if (!S.drag) return;
+      S.drag = false;
+      try { root.releasePointerCapture(e.pointerId); } catch (_) {}
+      const cancel = e.type === 'pointercancel';
+      choose(nearest(cancel ? S.cx : clampX(localX(e))), !cancel);
+    };
+    root.addEventListener('pointerup', end);
+    root.addEventListener('pointercancel', end);
+    root.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // Klik native dari pointer diblokir (aktivasi dilakukan manual saat lepas); klik papan ketik tetap lewat
+    root.addEventListener('click', (e) => {
+      const it = e.target.closest && e.target.closest('.lg-item');
+      if (!it || !wrap.contains(it) || S.manual) return;
+      if (e.detail === 0) {
+        const idx = items.indexOf(it);
+        if (idx >= 0 && S.geo) { S.tx = centerOf(idx); kick(); backToActive(750); }
+        return;
+      }
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+
+    // Tab yang statusnya diatur skrip lain (mis. tab SOS) → gelembung mengikuti class .active
+    new MutationObserver(() => sync(false)).observe(root, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    if (window.ResizeObserver) new ResizeObserver(() => sync(true)).observe(root);
+
+    buildClone(); sync(true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sync(true));
+    return { sync, root };
+  }
+
+  document.querySelectorAll('[data-lg-dock]').forEach(r => { const d = LGDock(r); if (d) docks.push(d); });
+  window.LGDock = { refreshAll: (instant) => docks.forEach(d => d.sync(!!instant)) };
+  window.lgHome = function () {
+    if (window.__lenis && window.__lenis.scrollTo) { try { window.__lenis.scrollTo(0); return; } catch (e) {} }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  window.addEventListener('load', () => window.LGDock.refreshAll(true));
+  if (typeof window.showView === 'function' && document.getElementById('mapView')) {
+    const _sv = window.showView;
+    window.showView = function (v) { _sv.apply(this, arguments); setTimeout(() => window.LGDock.refreshAll(true), 80); setTimeout(() => window.LGDock.refreshAll(true), 380); };
+  }
+})();
+</script>
+</body>
+</html>

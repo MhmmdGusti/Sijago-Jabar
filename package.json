@@ -1,0 +1,22 @@
+{
+  "name": "sijago-jabar",
+  "version": "2.0.0",
+  "description": "Sistem Informasi Jangkauan Geospasial Pemadam Kebakaran Jawa Barat - Command Center",
+  "scripts": {
+    "start": "node server.js",
+    "fetch-faskes": "node scripts/fetch_faskes.js",
+    "import-damkar": "node scripts/import_damkar_mysql.js",
+    "convert-faskes": "node scripts/convert_faskes_xlsx.js",
+    "convert-shp": "node scripts/convert_shp_to_geojson.js",
+    "fetch-news": "node scripts/fetch_fire_news.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "mysql2": "^3.24.6",
+    "proj4": "^2.23.0",
+    "selfsigned": "^5.5.0",
+    "shapefile": "^0.6.6",
+    "xlsx": "^0.18.5"
+  }
+}
